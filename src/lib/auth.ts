@@ -47,6 +47,8 @@ export async function submitSignUp(payload: {
   email: string;
   phone: string;
   password: string;
+  referralCode?: string;
+  inviteToken?: string;
 }) {
   return apiRequest<{ message: string; email: string; debugCode?: string }>(
     '/auth/register',
@@ -56,6 +58,12 @@ export async function submitSignUp(payload: {
         email: payload.email.trim().toLowerCase(),
         phone: payload.phone.replace(/\s/g, ''),
         password: payload.password,
+        ...(payload.referralCode?.trim()
+          ? { referralCode: payload.referralCode.trim().toUpperCase() }
+          : {}),
+        ...(payload.inviteToken?.trim()
+          ? { inviteToken: payload.inviteToken.trim() }
+          : {}),
       },
     },
   );
@@ -92,6 +100,31 @@ export async function login(payload: { email: string; password: string }) {
   await setSession(result.accessToken, result.user);
   markUnlocked();
   return result;
+}
+
+export async function requestPasswordReset(email: string) {
+  return apiRequest<{ message: string; debugCode?: string }>(
+    '/auth/forgot-password',
+    {
+      method: 'POST',
+      body: { email: email.trim().toLowerCase() },
+    },
+  );
+}
+
+export async function resetPasswordWithCode(payload: {
+  email: string;
+  code: string;
+  password: string;
+}) {
+  return apiRequest<{ message: string }>('/auth/reset-password', {
+    method: 'POST',
+    body: {
+      email: payload.email.trim().toLowerCase(),
+      code: payload.code.trim(),
+      password: payload.password,
+    },
+  });
 }
 
 export async function fetchMe() {

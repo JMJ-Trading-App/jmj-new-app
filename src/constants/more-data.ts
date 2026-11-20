@@ -12,6 +12,7 @@ export type MoreIconId =
   | 'tradingClasses'
   | 'signals'
   | 'lucky6'
+  | 'referral'
   | 'help'
   | 'whatsapp'
   | 'terms'
@@ -99,9 +100,15 @@ export const MORE_SECTIONS: MoreMenuSection[] = [
       { id: 'signals', label: 'Signals', icon: 'signals', href: '/signals' },
       {
         id: 'lucky-6',
-        label: 'JMJ Lucky 6',
+        label: 'JMJ Lucky6',
         icon: 'lucky6',
-        badge: { label: 'Coming Soon', variant: 'comingSoon' },
+        href: '/lucky-6',
+      },
+      {
+        id: 'referrals',
+        label: 'Referrals & Save a Friend',
+        icon: 'referral',
+        href: '/referrals',
       },
     ],
   },

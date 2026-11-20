@@ -21,6 +21,7 @@ export type PublicUser = {
   occupation: string | null;
   sourceOfFunds: string | null;
   annualIncome: string | null;
+  referralCode?: string | null;
   createdAt: string;
   updatedAt: string;
 };

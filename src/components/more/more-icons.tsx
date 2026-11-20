@@ -176,6 +176,27 @@ export function LuckySixIcon({ color = '#1C1917', size = 22 }: IconProps) {
   );
 }
 
+export function ReferralIcon({ color = '#1C1917', size = 22 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx={9} cy={8} r={2.75} stroke={color} strokeWidth={1.6} />
+      <Path
+        d="M4.5 18C5.3 15.8 7 14.5 9 14.5C11 14.5 12.7 15.8 13.5 18"
+        stroke={color}
+        strokeWidth={1.6}
+        strokeLinecap="round"
+      />
+      <Circle cx={16.5} cy={9} r={2.25} stroke={color} strokeWidth={1.6} />
+      <Path
+        d="M14.2 18C14.7 16.6 15.7 15.7 16.5 15.7C17.8 15.7 18.9 16.7 19.5 18"
+        stroke={color}
+        strokeWidth={1.6}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
 export function DocumentIcon({ color = '#1C1917', size = 22 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">

@@ -102,6 +102,20 @@ export default function SignInScreen() {
               value={password}
               onChangeText={setPassword}
             />
+
+            <Pressable
+              accessibilityRole="button"
+              className="self-end"
+              onPress={() =>
+                router.push({
+                  pathname: '/auth/forgot-password',
+                  params: email.trim() ? { email: email.trim() } : undefined,
+                })
+              }>
+              <ThemedText className="font-geist-medium text-[14px] text-stone-title">
+                Forgot password?
+              </ThemedText>
+            </Pressable>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

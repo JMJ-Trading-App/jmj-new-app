@@ -14,6 +14,7 @@ import {
   PayoutCardIcon,
   PrivacyShieldIcon,
   ProfileIcon,
+  ReferralIcon,
   TradingClassesIcon,
   TwoFactorKeyIcon,
 } from '@/components/more/more-icons';
@@ -63,6 +64,8 @@ function MenuIcon({ id }: { id: MoreIconId }) {
       return <SignalsIcon color="#1C1917" />;
     case 'lucky6':
       return <LuckySixIcon />;
+    case 'referral':
+      return <ReferralIcon />;
     case 'help':
       return <HelpIcon />;
     case 'whatsapp':

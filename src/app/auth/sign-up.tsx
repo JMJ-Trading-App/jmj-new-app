@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -21,11 +21,21 @@ import {
   isPasswordValid,
 } from '@/lib/password-validation';
 
+function firstParam(value: string | string[] | undefined) {
+  if (Array.isArray(value)) return value[0] ?? '';
+  return value ?? '';
+}
+
 export default function SignUpScreen() {
+  const params = useLocalSearchParams<{ ref?: string; invite?: string }>();
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [referralCode, setReferralCode] = useState(
+    firstParam(params.ref).toUpperCase(),
+  );
+  const inviteToken = firstParam(params.invite);
   const [emailError, setEmailError] = useState<string>();
   const [loading, setLoading] = useState(false);
 
@@ -69,7 +79,13 @@ export default function SignUpScreen() {
         return;
       }
 
-      await submitSignUp({ email, phone, password });
+      await submitSignUp({
+        email,
+        phone,
+        password,
+        referralCode: referralCode.trim() || undefined,
+        inviteToken: inviteToken || undefined,
+      });
       alertSuccess('Check your email for a verification code.', 'Account created');
       router.push({ pathname: '/auth/verify-email', params: { email } });
     } catch (error) {
@@ -140,6 +156,15 @@ export default function SignUpScreen() {
               borderState={phone ? 'filled' : 'default'}
               value={phone}
               onChangeText={setPhone}
+            />
+
+            <TextField
+              autoCapitalize="characters"
+              borderState={referralCode ? 'filled' : 'default'}
+              label="Referral code (optional)"
+              placeholder="Friend's JMJ code"
+              value={referralCode}
+              onChangeText={(value) => setReferralCode(value.toUpperCase())}
             />
 
             <TextField
