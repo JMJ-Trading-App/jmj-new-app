@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Keyboard, Pressable, TextInput, View } from 'react-native';
+import {
+  Keyboard,
+  Pressable,
+  TextInput,
+  View,
+  type TextInputInstance,
+} from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { cn } from '@/lib/cn';
@@ -22,7 +28,7 @@ export function OtpInput({
   className,
   accentFilled = false,
 }: OtpInputProps) {
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const [focused, setFocused] = useState(false);
   const activeIndex = Math.min(value.length, length - 1);
 

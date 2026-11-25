@@ -5,12 +5,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { IosCompanionNotice } from '@/components/payments/ios-companion-notice';
 import { SubscriptionPlanCard } from '@/components/subscriptions/subscription-plan-card';
 import { SubscriptionTabs } from '@/components/subscriptions/subscription-tabs';
 import { Button } from '@/components/ui/button';
 import type { SubscriptionCategory, SubscriptionPlan } from '@/constants/subscriptions-data';
 import type { SubscriptionPlanApi } from '@/lib/api/types';
 import { alertError, alertSuccess } from '@/lib/errors';
+import { assertPurchasesAllowed, isIosPurchaseBlocked } from '@/lib/payments-gate';
 import { isHostedCheckout, openHostedCheckout, waitForWhopPayment } from '@/lib/whop-checkout';
 import {
   checkoutSubscription,
@@ -34,6 +36,7 @@ function mapPlan(plan: SubscriptionPlanApi): SubscriptionPlan {
 
 export default function SubscriptionsScreen() {
   const insets = useSafeAreaInsets();
+  const blocked = isIosPurchaseBlocked();
   const params = useLocalSearchParams<{ tab?: string }>();
 
   const initialTab: SubscriptionCategory =
@@ -47,6 +50,10 @@ export default function SubscriptionsScreen() {
   const [classesPlans, setClassesPlans] = useState<SubscriptionPlan[]>([]);
 
   useEffect(() => {
+    if (blocked) {
+      setBooting(false);
+      return;
+    }
     void (async () => {
       try {
         const result = await fetchSubscriptionPlans();
@@ -58,7 +65,7 @@ export default function SubscriptionsScreen() {
         setBooting(false);
       }
     })();
-  }, []);
+  }, [blocked]);
 
   const plans = useMemo(
     () => (tab === 'signals' ? signalsPlans : classesPlans),
@@ -71,10 +78,11 @@ export default function SubscriptionsScreen() {
   }
 
   async function handleContinue() {
-    if (!selectedId || loading) return;
+    if (!selectedId || loading || blocked) return;
     setLoading(true);
 
     try {
+      assertPurchasesAllowed();
       const result = await checkoutSubscription(selectedId);
 
       if (
@@ -124,37 +132,44 @@ export default function SubscriptionsScreen() {
           Subscriptions
         </Text>
 
-        <SubscriptionTabs value={tab} onChange={handleTabChange} />
+        {blocked ? null : <SubscriptionTabs value={tab} onChange={handleTabChange} />}
       </View>
 
       {booting ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator color="#C4A015" />
         </View>
+      ) : blocked ? (
+        <View className="flex-1 gap-6 px-5 pt-2">
+          <IosCompanionNotice />
+          <Button label="Go back" onPress={() => router.back()} />
+        </View>
       ) : (
-        <ScrollView
-          className="flex-1"
-          contentContainerClassName="gap-3 px-5 pb-6 pt-5"
-          showsVerticalScrollIndicator={false}>
-          {plans.map((plan) => (
-            <SubscriptionPlanCard
-              key={plan.id}
-              plan={plan}
-              selected={selectedId === plan.id}
-              onPress={() => setSelectedId(plan.id)}
-            />
-          ))}
-        </ScrollView>
-      )}
+        <>
+          <ScrollView
+            className="flex-1"
+            contentContainerClassName="gap-3 px-5 pb-6 pt-5"
+            showsVerticalScrollIndicator={false}>
+            {plans.map((plan) => (
+              <SubscriptionPlanCard
+                key={plan.id}
+                plan={plan}
+                selected={selectedId === plan.id}
+                onPress={() => setSelectedId(plan.id)}
+              />
+            ))}
+          </ScrollView>
 
-      <View className="px-5" style={{ paddingBottom: Math.max(insets.bottom, 24) }}>
-        <Button
-          disabled={!selectedId || booting}
-          label="Continue"
-          loading={loading}
-          onPress={() => void handleContinue()}
-        />
-      </View>
+          <View className="px-5" style={{ paddingBottom: Math.max(insets.bottom, 24) }}>
+            <Button
+              disabled={!selectedId || booting}
+              label="Continue"
+              loading={loading}
+              onPress={() => void handleContinue()}
+            />
+          </View>
+        </>
+      )}
     </View>
   );
 }

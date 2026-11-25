@@ -5,13 +5,29 @@ import { ScrollView, Text, View } from 'react-native';
 import { InvestFlowShell } from '@/components/invest/invest-flow-shell';
 import { ProfitSplitCard } from '@/components/invest/profit-split-card';
 import { RiskLevelCard } from '@/components/invest/risk-level-card';
+import { IosCompanionNotice } from '@/components/payments/ios-companion-notice';
 import { RISK_LEVELS, type RiskLevelId } from '@/constants/invest-flow-data';
 import { getInvestDraft, setInvestRiskLevel } from '@/lib/invest-draft';
+import { isIosPurchaseBlocked } from '@/lib/payments-gate';
 
 export default function RiskTermsScreen() {
+  const blocked = isIosPurchaseBlocked();
   const [riskLevel, setRiskLevel] = useState<RiskLevelId>(
     getInvestDraft().riskLevel,
   );
+
+  if (blocked) {
+    return (
+      <InvestFlowShell title="Risk & Terms" step={1} nextLabel="Go back" onNext={() => router.back()}>
+        <ScrollView
+          className="flex-1"
+          contentContainerClassName="gap-6 px-5 pb-6 pt-6"
+          showsVerticalScrollIndicator={false}>
+          <IosCompanionNotice />
+        </ScrollView>
+      </InvestFlowShell>
+    );
+  }
 
   return (
     <InvestFlowShell

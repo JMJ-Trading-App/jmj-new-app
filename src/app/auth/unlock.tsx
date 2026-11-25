@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { InteractionManager, Platform, View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -104,7 +104,17 @@ export default function UnlockScreen() {
 
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const interaction = InteractionManager.runAfterInteractions(() => {
+    // SDK 58 removed InteractionManager — schedule after the UI settles.
+    const scheduleIdle = (cb: () => void) => {
+      if (typeof globalThis.requestIdleCallback === 'function') {
+        const id = globalThis.requestIdleCallback(cb);
+        return () => globalThis.cancelIdleCallback(id);
+      }
+      const id = setTimeout(cb, 0);
+      return () => clearTimeout(id);
+    };
+
+    const cancelIdle = scheduleIdle(() => {
       // Android drops BiometricPrompt when it starts before the activity is resumed.
       timer = setTimeout(() => {
         if (cancelled || attemptedBiometrics.current) return;
@@ -123,7 +133,7 @@ export default function UnlockScreen() {
 
     return () => {
       cancelled = true;
-      interaction.cancel();
+      cancelIdle();
       if (timer) clearTimeout(timer);
     };
   }, [ready, user?.biometricsEnabled]);

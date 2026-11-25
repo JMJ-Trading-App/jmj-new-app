@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { InvestFlowShell } from '@/components/invest/invest-flow-shell';
+import { IosCompanionNotice } from '@/components/payments/ios-companion-notice';
 import {
   BACHS_MAX_CHECKOUT_USD,
   getDepositProjection,
@@ -14,6 +15,7 @@ import { fetchFxRates } from '@/lib/fx';
 import { quoteCheckout, type FxRates } from '@/lib/fx-quote';
 import { createInvestment } from '@/lib/invest';
 import { getInvestDraft, setInvestSubmitResult } from '@/lib/invest-draft';
+import { assertPurchasesAllowed, isIosPurchaseBlocked } from '@/lib/payments-gate';
 import { isHostedCheckout, openHostedCheckout, waitForWhopPayment } from '@/lib/whop-checkout';
 
 function formatUsd(amount: number) {
@@ -24,6 +26,7 @@ function formatUsd(amount: number) {
 }
 
 export default function PaymentScreen() {
+  const blocked = isIosPurchaseBlocked();
   const draft = getInvestDraft();
   const projection = getDepositProjection(draft.amountUsd);
   const [rates, setRates] = useState<FxRates | null>(null);
@@ -33,16 +36,18 @@ export default function PaymentScreen() {
   const overCheckoutLimit = quoted.totalDue > BACHS_MAX_CHECKOUT_USD;
 
   useEffect(() => {
+    if (blocked) return;
     void fetchFxRates()
       .then(setRates)
       .catch(() => setRates(null));
-  }, []);
+  }, [blocked]);
 
   async function handleSubmit() {
-    if (submitting || overCheckoutLimit) return;
+    if (submitting || overCheckoutLimit || blocked) return;
     setSubmitting(true);
 
     try {
+      assertPurchasesAllowed();
       const result = await createInvestment({
         amountUsd: draft.amountUsd,
         riskLevel: draft.riskLevel,
@@ -73,6 +78,23 @@ export default function PaymentScreen() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (blocked) {
+    return (
+      <InvestFlowShell
+        title="Payment"
+        step={4}
+        nextLabel="Go back"
+        onNext={() => router.back()}>
+        <ScrollView
+          className="flex-1"
+          contentContainerClassName="gap-6 px-5 pb-6 pt-6"
+          showsVerticalScrollIndicator={false}>
+          <IosCompanionNotice />
+        </ScrollView>
+      </InvestFlowShell>
+    );
   }
 
   return (

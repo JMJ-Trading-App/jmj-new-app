@@ -1,6 +1,5 @@
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { Pressable, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   HomeTabIcon,
@@ -22,9 +21,12 @@ const TAB_ICONS = {
 
 type TabName = keyof typeof TAB_ICONS;
 
-export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
-  const insets = useSafeAreaInsets();
-
+export function FloatingTabBar({
+  state,
+  descriptors,
+  navigateToTab,
+  insets,
+}: BottomTabBarProps) {
   return (
     <View
       pointerEvents="box-none"
@@ -51,25 +53,15 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
           const Icon = TAB_ICONS[route.name as TabName] ?? HomeTabIcon;
           const color = isFocused ? ACTIVE_COLOR : INACTIVE_COLOR;
 
-          function onPress() {
-            const event = navigation.emit({
-              type: 'tabPress',
-              target: route.key,
-              canPreventDefault: true,
-            });
-
-            if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name, route.params);
-            }
-          }
-
           return (
             <Pressable
               key={route.key}
               accessibilityRole="button"
               accessibilityState={isFocused ? { selected: true } : {}}
               accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
-              onPress={onPress}
+              onPress={() => {
+                if (!isFocused) navigateToTab(route.key);
+              }}
               className={cn(
                 'min-w-0 flex-1 items-center justify-center rounded-full px-1.5 py-2',
                 isFocused && 'bg-tab-active',

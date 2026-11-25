@@ -60,7 +60,7 @@ export function SplashOverlay({ ready }: SplashOverlayProps) {
 
 const styles = StyleSheet.create({
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     zIndex: 1000,
     backgroundColor: SplashColors.yellow,
   },

@@ -2,8 +2,10 @@ import { Pressable, Text, View } from 'react-native';
 
 import { TrendIcon } from '@/components/home/home-icons';
 import { ArrowRightIcon } from '@/components/invest/invest-icons';
+import { IosCompanionNotice } from '@/components/payments/ios-companion-notice';
 import type { PortfolioSummary } from '@/constants/invest-data';
 import { cn } from '@/lib/cn';
+import { isIosPurchaseBlocked } from '@/lib/payments-gate';
 
 type PortfolioSummaryCardProps = {
   portfolio: PortfolioSummary;
@@ -11,6 +13,8 @@ type PortfolioSummaryCardProps = {
 };
 
 export function PortfolioSummaryCard({ portfolio, onStartInvesting }: PortfolioSummaryCardProps) {
+  const blocked = isIosPurchaseBlocked();
+
   return (
     <View
       className="rounded-[24px] border border-[#F0F0F0] bg-white p-5"
@@ -73,15 +77,21 @@ export function PortfolioSummaryCard({ portfolio, onStartInvesting }: PortfolioS
         </View>
       </View>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Start Investing"
-        onPress={onStartInvesting}
-        className="mt-5 flex-row items-center justify-center gap-2 rounded-[14px] bg-stone-title py-[16px]"
-        style={({ pressed }) => [pressed && { opacity: 0.85 }]}>
-        <Text className="font-geist-semibold text-[16px] text-white">Start Investing</Text>
-        <ArrowRightIcon />
-      </Pressable>
+      {blocked ? (
+        <View className="mt-5">
+          <IosCompanionNotice />
+        </View>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Start Investing"
+          onPress={onStartInvesting}
+          className="mt-5 flex-row items-center justify-center gap-2 rounded-[14px] bg-stone-title py-[16px]"
+          style={({ pressed }) => [pressed && { opacity: 0.85 }]}>
+          <Text className="font-geist-semibold text-[16px] text-white">Start Investing</Text>
+          <ArrowRightIcon />
+        </Pressable>
+      )}
     </View>
   );
 }

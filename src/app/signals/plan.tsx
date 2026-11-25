@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { IosCompanionNotice } from '@/components/payments/ios-companion-notice';
 import { SignalsPlanOption } from '@/components/signals/signals-plan-option';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,6 +15,7 @@ import {
 } from '@/constants/subscriptions-data';
 import type { SubscriptionPlanApi } from '@/lib/api/types';
 import { alertError, alertSuccess } from '@/lib/errors';
+import { assertPurchasesAllowed, isIosPurchaseBlocked } from '@/lib/payments-gate';
 import { isHostedCheckout, openHostedCheckout, waitForWhopPayment } from '@/lib/whop-checkout';
 import {
   checkoutSubscription,
@@ -37,12 +39,17 @@ function mapPlan(plan: SubscriptionPlanApi): SubscriptionPlan {
 
 export default function SignalsPlanScreen() {
   const insets = useSafeAreaInsets();
+  const blocked = isIosPurchaseBlocked();
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [booting, setBooting] = useState(true);
 
   useEffect(() => {
+    if (blocked) {
+      setBooting(false);
+      return;
+    }
     void (async () => {
       try {
         const result = await fetchSubscriptionPlans();
@@ -55,7 +62,7 @@ export default function SignalsPlanScreen() {
         setBooting(false);
       }
     })();
-  }, []);
+  }, [blocked]);
 
   const selectedPlan = useMemo(
     () => plans.find((plan) => plan.id === selectedId) ?? null,
@@ -63,10 +70,11 @@ export default function SignalsPlanScreen() {
   );
 
   async function handleContinue() {
-    if (!selectedPlan || loading) return;
+    if (!selectedPlan || loading || blocked) return;
     setLoading(true);
 
     try {
+      assertPurchasesAllowed();
       const result = await checkoutSubscription(selectedPlan.id);
 
       if (
@@ -124,6 +132,11 @@ export default function SignalsPlanScreen() {
       {booting ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator color="#C4A015" />
+        </View>
+      ) : blocked ? (
+        <View className="flex-1 gap-6 px-5 pt-2">
+          <IosCompanionNotice />
+          <Button label="Go back" onPress={() => router.back()} />
         </View>
       ) : (
         <>

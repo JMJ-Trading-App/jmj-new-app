@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PercentBadgeIcon } from '@/components/invest/invest-flow-icons';
+import { IosCompanionNotice } from '@/components/payments/ios-companion-notice';
 import { Button } from '@/components/ui/button';
 import { formatUsd, formatUsdParts } from '@/constants/invest-flow-data';
 import {
@@ -15,6 +16,7 @@ import {
 import type { PoolItemApi } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
 import { alertError } from '@/lib/errors';
+import { isIosPurchaseBlocked } from '@/lib/payments-gate';
 import { fetchPool } from '@/lib/pool';
 import { setPoolDraftPool } from '@/lib/pool-draft';
 
@@ -48,6 +50,7 @@ function mapPool(pool: PoolItemApi): PoolItem {
 
 export default function JoinPoolScreen() {
   const insets = useSafeAreaInsets();
+  const blocked = isIosPurchaseBlocked();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [accepted, setAccepted] = useState(false);
   const [pool, setPool] = useState<PoolItem | null>(null);
@@ -95,6 +98,32 @@ export default function JoinPoolScreen() {
 
   const amountParts = formatUsdParts(projection.contribution);
   const shareLabel = `~${Math.round(projection.sharePercent)}%`;
+
+  if (blocked) {
+    return (
+      <View className="flex-1 bg-white">
+        <View className="px-5" style={{ paddingTop: insets.top + 8 }}>
+          <View className="mb-2 flex-row items-center">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+              onPress={() => router.back()}
+              className="h-11 w-11 items-center justify-center rounded-full bg-[#F3F4F6]">
+              <SymbolView name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
+            </Pressable>
+            <Text className="flex-1 text-center font-geist-bold text-[18px] text-stone-title">
+              Join Pool
+            </Text>
+            <View className="h-11 w-11" />
+          </View>
+        </View>
+        <View className="flex-1 gap-6 px-5 pt-4">
+          <IosCompanionNotice />
+          <Button label="Go back" onPress={() => router.back()} />
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 bg-white">

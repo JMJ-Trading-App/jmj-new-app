@@ -1,6 +1,7 @@
 import * as WebBrowser from 'expo-web-browser';
 
 import { apiRequest } from '@/lib/api/client';
+import { assertPurchasesAllowed } from '@/lib/payments-gate';
 
 const APP_RETURN_URL = 'jmjtradingapp://payment/return';
 
@@ -18,6 +19,7 @@ export function isHostedCheckout(mode: string | null | undefined) {
 }
 
 export function openHostedCheckout(url: string) {
+  assertPurchasesAllowed();
   return WebBrowser.openAuthSessionAsync(url, APP_RETURN_URL, {
     createTask: false,
     showInRecents: false,

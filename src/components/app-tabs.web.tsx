@@ -6,7 +6,7 @@ import {
   type TabTriggerSlotProps,
 } from 'expo-router/ui';
 import type { ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View, type PressableInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -77,12 +77,13 @@ type WebTabButtonProps = TabTriggerSlotProps & {
   label: string;
 };
 
-function WebTabButton({ isFocused, Icon, label, ...props }: WebTabButtonProps) {
+function WebTabButton({ isFocused, Icon, label, ref, ...props }: WebTabButtonProps) {
   const color = isFocused ? ACTIVE_COLOR : INACTIVE_COLOR;
 
   return (
     <Pressable
       {...props}
+      ref={ref as React.Ref<PressableInstance>}
       className={cn(
         'min-w-0 flex-1 items-center justify-center rounded-full px-1.5 py-2',
         isFocused && 'bg-tab-active',

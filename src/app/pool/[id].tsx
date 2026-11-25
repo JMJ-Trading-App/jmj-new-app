@@ -5,12 +5,14 @@ import { ActivityIndicator, Linking, Pressable, ScrollView, Share, Text, View } 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { WhatsAppIcon } from '@/components/invest/invest-flow-icons';
+import { IosCompanionNotice } from '@/components/payments/ios-companion-notice';
 import { CheckmarkBadgeIcon } from '@/components/pool/pool-icons';
 import { Button } from '@/components/ui/button';
 import { type PoolItem, type PoolStatus } from '@/constants/pool-data';
 import type { PoolItemApi } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
 import { alertError, alertSuccess } from '@/lib/errors';
+import { isIosPurchaseBlocked } from '@/lib/payments-gate';
 import { fetchPool, togglePoolNotify } from '@/lib/pool';
 import { resetPoolDraft, setPoolDraftPool } from '@/lib/pool-draft';
 import { useSupportSettings } from '@/hooks/use-support-settings';
@@ -413,6 +415,7 @@ function JoinablePoolDetail({
   const status = STATUS_STYLES[pool.status];
   const isJoinable = pool.status === 'active';
   const isUpcoming = pool.status === 'upcoming';
+  const purchaseBlocked = isIosPurchaseBlocked();
 
   return (
     <>
@@ -485,21 +488,24 @@ function JoinablePoolDetail({
         </Text>
       </ScrollView>
 
-      <View className="px-5" style={{ paddingBottom: Math.max(bottomInset, 24) }}>
-        <Button
-          label={pool.ctaLabel}
-          loading={isUpcoming && notifying}
-          disabled={isUpcoming && notifying}
-          onPress={() => {
-            if (isJoinable) {
-              resetPoolDraft();
-              setPoolDraftPool(pool.id, pool.name);
-              router.push(`/pool/join/${pool.id}` as Href);
-              return;
-            }
-            if (isUpcoming) onNotify();
-          }}
-        />
+      <View className="gap-3 px-5" style={{ paddingBottom: Math.max(bottomInset, 24) }}>
+        {isJoinable && purchaseBlocked ? <IosCompanionNotice /> : null}
+        {isJoinable && purchaseBlocked ? null : (
+          <Button
+            label={pool.ctaLabel}
+            loading={isUpcoming && notifying}
+            disabled={isUpcoming && notifying}
+            onPress={() => {
+              if (isJoinable) {
+                resetPoolDraft();
+                setPoolDraftPool(pool.id, pool.name);
+                router.push(`/pool/join/${pool.id}` as Href);
+                return;
+              }
+              if (isUpcoming) onNotify();
+            }}
+          />
+        )}
       </View>
     </>
   );

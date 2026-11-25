@@ -8,15 +8,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyActivityIcon } from '@/components/home/home-icons';
 import { InfoCircleIcon } from '@/components/invest/invest-flow-icons';
 import { PayoutAccountCard } from '@/components/invest/payout-account-card';
+import { IosCompanionNotice } from '@/components/payments/ios-companion-notice';
 import { Button } from '@/components/ui/button';
 import type { PayoutAccount } from '@/constants/invest-flow-data';
 import { alertError } from '@/lib/errors';
+import { isIosPurchaseBlocked } from '@/lib/payments-gate';
 import { fetchPool } from '@/lib/pool';
 import { setPoolDraftPool } from '@/lib/pool-draft';
 import { fetchPayoutAccounts } from '@/lib/payout';
 
 export default function PoolPayoutAccountScreen() {
   const insets = useSafeAreaInsets();
+  const blocked = isIosPurchaseBlocked();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [loading, setLoading] = useState(true);
   const [poolName, setPoolName] = useState<string | null>(null);
@@ -154,12 +157,17 @@ export default function PoolPayoutAccountScreen() {
         ) : null}
       </ScrollView>
 
-      <View className="px-5" style={{ paddingBottom: Math.max(insets.bottom, 24) }}>
-        <Button
-          disabled={isEmpty || !selectedId || loading}
-          label="Next"
-          onPress={() => router.push(`/pool/payment/${id}` as Href)}
-        />
+      <View className="gap-3 px-5" style={{ paddingBottom: Math.max(insets.bottom, 24) }}>
+        {blocked ? <IosCompanionNotice /> : null}
+        {blocked ? (
+          <Button label="Go back" onPress={() => router.back()} />
+        ) : (
+          <Button
+            disabled={isEmpty || !selectedId || loading}
+            label="Next"
+            onPress={() => router.push(`/pool/payment/${id}` as Href)}
+          />
+        )}
       </View>
     </View>
   );

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { IosCompanionNotice } from '@/components/payments/ios-companion-notice';
 import { Button } from '@/components/ui/button';
 import {
   getPoolJoinProjection,
@@ -16,6 +17,7 @@ import { cn } from '@/lib/cn';
 import { alertError, alertSuccess } from '@/lib/errors';
 import { fetchFxRates } from '@/lib/fx';
 import { quoteCheckout, type FxRates } from '@/lib/fx-quote';
+import { assertPurchasesAllowed, isIosPurchaseBlocked } from '@/lib/payments-gate';
 import { fetchPool, joinPool } from '@/lib/pool';
 import { setPoolSubmitResult } from '@/lib/pool-draft';
 import { isHostedCheckout, openHostedCheckout, waitForWhopPayment } from '@/lib/whop-checkout';
@@ -57,6 +59,7 @@ function mapPool(pool: PoolItemApi): PoolItem {
 
 export default function PoolPaymentScreen() {
   const insets = useSafeAreaInsets();
+  const blocked = isIosPurchaseBlocked();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [accepted, setAccepted] = useState(false);
   const [pool, setPool] = useState<PoolItem | null>(null);
@@ -79,10 +82,11 @@ export default function PoolPaymentScreen() {
   }, [id]);
 
   useEffect(() => {
+    if (blocked) return;
     void fetchFxRates()
       .then(setRates)
       .catch(() => setRates(null));
-  }, []);
+  }, [blocked]);
 
   const projection = useMemo(() => {
     if (!pool) return null;
@@ -95,10 +99,11 @@ export default function PoolPaymentScreen() {
   );
 
   async function handleSubmit() {
-    if (submitting || !pool) return;
+    if (submitting || !pool || blocked) return;
     setSubmitting(true);
 
     try {
+      assertPurchasesAllowed();
       const result = await joinPool(pool.id, {
         contributionUsd: pool.minContributionValue,
       });
@@ -165,54 +170,67 @@ export default function PoolPaymentScreen() {
         </View>
       </View>
 
-      <ScrollView
-        className="flex-1"
-        contentContainerClassName="gap-6 px-5 pb-6 pt-4"
-        showsVerticalScrollIndicator={false}>
-        <View className="gap-2">
-          <Text className="font-geist-bold text-[24px] leading-[30px] text-stone-title">
-            Pay with Bachs
-          </Text>
-          <Text className="font-geist text-[14px] leading-[20px] text-muted">
-            You will complete this contribution on Bachs. Your place in {pool.name} stays pending
-            until the payment is confirmed.
-          </Text>
-        </View>
-
-        <View className="gap-3 rounded-[18px] bg-[#F7F7F5] p-4">
-          <Row label="Contribution" value={formatUsd(projection.contribution)} />
-          <Row label="Service charge" value={formatUsd(quoted.serviceCharge)} />
-          <Row label="Exchange fee" value={formatUsd(quoted.fxFee)} />
-          <Row label="Total" value={formatUsd(quoted.totalDue)} />
-        </View>
-      </ScrollView>
-
-      <View className="gap-4 px-5" style={{ paddingBottom: Math.max(insets.bottom, 24) }}>
-        <Pressable
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: accepted }}
-          onPress={() => setAccepted((current) => !current)}
-          className="flex-row items-start gap-3"
-          hitSlop={4}>
-          <View
-            className={cn(
-              'mt-0.5 h-5 w-5 items-center justify-center rounded-[5px] border',
-              accepted ? 'border-[#8A6D10] bg-[#8A6D10]' : 'border-[#D1D5DB] bg-white',
-            )}>
-            {accepted ? <Text className="font-geist-bold text-[11px] text-white">✓</Text> : null}
+      {blocked ? (
+        <View className="flex-1 px-5 pt-4">
+          <IosCompanionNotice />
+          <View className="mt-6" style={{ paddingBottom: Math.max(insets.bottom, 24) }}>
+            <Button label="Go back" onPress={() => router.back()} />
           </View>
-          <Text className="flex-1 font-geist text-[14px] leading-[20px] text-stone-title">
-            I have read and accept the <Text className="underline">Privacy Policy</Text> and{' '}
-            <Text className="underline">Terms and Conditions</Text>
-          </Text>
-        </Pressable>
+        </View>
+      ) : (
+        <>
+          <ScrollView
+            className="flex-1"
+            contentContainerClassName="gap-6 px-5 pb-6 pt-4"
+            showsVerticalScrollIndicator={false}>
+            <View className="gap-2">
+              <Text className="font-geist-bold text-[24px] leading-[30px] text-stone-title">
+                Pay with Bachs
+              </Text>
+              <Text className="font-geist text-[14px] leading-[20px] text-muted">
+                You will complete this contribution on Bachs. Your place in {pool.name} stays
+                pending until the payment is confirmed.
+              </Text>
+            </View>
 
-        <Button
-          disabled={!accepted || submitting}
-          label={submitting ? 'Opening checkout…' : 'Pay'}
-          onPress={() => void handleSubmit()}
-        />
-      </View>
+            <View className="gap-3 rounded-[18px] bg-[#F7F7F5] p-4">
+              <Row label="Contribution" value={formatUsd(projection.contribution)} />
+              <Row label="Service charge" value={formatUsd(quoted.serviceCharge)} />
+              <Row label="Exchange fee" value={formatUsd(quoted.fxFee)} />
+              <Row label="Total" value={formatUsd(quoted.totalDue)} />
+            </View>
+          </ScrollView>
+
+          <View className="gap-4 px-5" style={{ paddingBottom: Math.max(insets.bottom, 24) }}>
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: accepted }}
+              onPress={() => setAccepted((current) => !current)}
+              className="flex-row items-start gap-3"
+              hitSlop={4}>
+              <View
+                className={cn(
+                  'mt-0.5 h-5 w-5 items-center justify-center rounded-[5px] border',
+                  accepted ? 'border-[#8A6D10] bg-[#8A6D10]' : 'border-[#D1D5DB] bg-white',
+                )}>
+                {accepted ? (
+                  <Text className="font-geist-bold text-[11px] text-white">✓</Text>
+                ) : null}
+              </View>
+              <Text className="flex-1 font-geist text-[14px] leading-[20px] text-stone-title">
+                I have read and accept the <Text className="underline">Privacy Policy</Text> and{' '}
+                <Text className="underline">Terms and Conditions</Text>
+              </Text>
+            </Pressable>
+
+            <Button
+              disabled={!accepted || submitting}
+              label={submitting ? 'Opening checkout…' : 'Pay'}
+              onPress={() => void handleSubmit()}
+            />
+          </View>
+        </>
+      )}
     </View>
   );
 }
