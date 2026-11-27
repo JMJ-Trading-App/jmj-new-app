@@ -326,6 +326,7 @@ export type TradeSignalApi = {
   stopLoss: string;
   note: string;
   meaning: string;
+  isFree?: boolean;
   releasedLabel: string;
   progress: {
     id: string;

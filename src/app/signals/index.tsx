@@ -40,6 +40,7 @@ function mapSignal(signal: TradeSignalApi): TradeSignal {
     stopLoss: signal.stopLoss,
     note: signal.note,
     meaning: signal.meaning,
+    isFree: Boolean(signal.isFree),
     releasedLabel: signal.releasedLabel,
     progress: signal.progress,
   };
@@ -88,6 +89,14 @@ export default function SignalsScreen() {
   const signals = useMemo(
     () => (tab === 'active' ? active : history),
     [tab, active, history],
+  );
+  const freeSignals = useMemo(
+    () => active.filter((signal) => signal.isFree),
+    [active],
+  );
+  const lockedPreview = useMemo(
+    () => active.filter((signal) => !signal.isFree).slice(0, 2),
+    [active],
   );
 
   return (
@@ -165,37 +174,69 @@ export default function SignalsScreen() {
           <ScrollView
             className="flex-1"
             contentContainerClassName="gap-8 px-5 pb-6 pt-4"
-            showsVerticalScrollIndicator={false}>
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={() => {
+                  setRefreshing(true);
+                  void load({ quiet: true });
+                }}
+                {...REFRESH_CONTROL_PROPS}
+              />
+            }>
             <SignalsAccessEnded onSeePlans={() => router.push('/signals/plan' as Href)} />
 
-            <View className="relative overflow-hidden">
-              <View
-                pointerEvents="none"
-                className="gap-3"
-                style={
-                  Platform.OS === 'web'
-                    ? ({ filter: 'blur(7px)' } as object)
-                    : undefined
-                }>
-                {active.slice(0, 2).map((signal) => (
-                  <SignalCard key={signal.id} signal={signal} />
+            {freeSignals.length > 0 ? (
+              <View className="gap-3">
+                <Text className="font-geist-semibold text-[15px] text-stone-title">
+                  Free signals
+                </Text>
+                {freeSignals.map((signal) => (
+                  <SignalCard
+                    key={signal.id}
+                    signal={signal}
+                    onPress={() => router.push(`/signals/${signal.id}` as Href)}
+                  />
                 ))}
               </View>
+            ) : null}
 
-              {Platform.OS !== 'web' ? (
-                <>
-                  <BlurView
-                    intensity={42}
-                    tint="light"
+            {lockedPreview.length > 0 ? (
+              <View className="gap-3">
+                <Text className="font-geist-semibold text-[15px] text-stone-title">
+                  Members signals
+                </Text>
+                <View className="relative overflow-hidden">
+                  <View
                     pointerEvents="none"
-                    style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
-                  />
-                  <View pointerEvents="none" className="absolute inset-0 bg-white/25" />
-                </>
-              ) : (
-                <View pointerEvents="none" className="absolute inset-0 bg-white/30" />
-              )}
-            </View>
+                    className="gap-3"
+                    style={
+                      Platform.OS === 'web'
+                        ? ({ filter: 'blur(7px)' } as object)
+                        : undefined
+                    }>
+                    {lockedPreview.map((signal) => (
+                      <SignalCard key={signal.id} signal={signal} />
+                    ))}
+                  </View>
+
+                  {Platform.OS !== 'web' ? (
+                    <>
+                      <BlurView
+                        intensity={42}
+                        tint="light"
+                        pointerEvents="none"
+                        style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+                      />
+                      <View pointerEvents="none" className="absolute inset-0 bg-white/25" />
+                    </>
+                  ) : (
+                    <View pointerEvents="none" className="absolute inset-0 bg-white/30" />
+                  )}
+                </View>
+              </View>
+            ) : null}
           </ScrollView>
 
           <View className="px-5" style={{ paddingBottom: Math.max(insets.bottom, 24) }}>

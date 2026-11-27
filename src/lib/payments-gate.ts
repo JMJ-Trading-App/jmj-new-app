@@ -9,10 +9,10 @@ export function isIosPurchaseBlocked() {
   return Platform.OS === 'ios';
 }
 
-export const IOS_COMPANION_TITLE = 'Purchases unavailable on iOS';
+export const IOS_COMPANION_TITLE = 'Enjoy JMJ with your account';
 
 export const IOS_COMPANION_BODY =
-  'This iOS app does not process payments. You can still sign in and use features already active on your JMJ account. Funding and plan changes are managed outside the App Store.';
+  'Everything linked to your JMJ account is ready here. To explore plans or add funds, visit JMJ from any browser.';
 
 export function assertPurchasesAllowed() {
   if (isIosPurchaseBlocked()) {

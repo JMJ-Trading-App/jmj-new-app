@@ -45,18 +45,29 @@ export function SignalCard({ signal, onPress, compact = false }: SignalCardProps
       style={({ pressed }) => [pressed && onPress && { opacity: 0.94 }]}>
       <View className="flex-row items-start justify-between gap-3">
         <Text className="flex-1 font-geist-bold text-[16px] text-stone-title">{signal.asset}</Text>
-        {isActive ? (
-          <View className="flex-row items-center gap-1.5 rounded-full bg-brand px-2.5 py-1">
-            <View className="h-1.5 w-1.5 rounded-full bg-stone-title" />
-            <Text className="font-geist-semibold text-[11px] text-stone-title">Active</Text>
-          </View>
-        ) : (
-          <View className="rounded-full bg-[#F3F4F6] px-2.5 py-1">
-            <Text className="font-geist-semibold text-[11px] text-muted">
-              {signal.status === 'hit_tp' ? 'Hit TP' : signal.status === 'hit_sl' ? 'Hit SL' : 'Closed'}
-            </Text>
-          </View>
-        )}
+        <View className="flex-row flex-wrap items-center justify-end gap-1.5">
+          {signal.isFree ? (
+            <View className="rounded-full bg-[#ECFDF5] px-2.5 py-1">
+              <Text className="font-geist-semibold text-[11px] text-[#059669]">Free</Text>
+            </View>
+          ) : null}
+          {isActive ? (
+            <View className="flex-row items-center gap-1.5 rounded-full bg-brand px-2.5 py-1">
+              <View className="h-1.5 w-1.5 rounded-full bg-stone-title" />
+              <Text className="font-geist-semibold text-[11px] text-stone-title">Active</Text>
+            </View>
+          ) : (
+            <View className="rounded-full bg-[#F3F4F6] px-2.5 py-1">
+              <Text className="font-geist-semibold text-[11px] text-muted">
+                {signal.status === 'hit_tp'
+                  ? 'Hit TP'
+                  : signal.status === 'hit_sl'
+                    ? 'Hit SL'
+                    : 'Closed'}
+              </Text>
+            </View>
+          )}
+        </View>
       </View>
 
       <SignalSideBadge side={signal.side} />

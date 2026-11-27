@@ -24,6 +24,7 @@ function mapSignal(signal: TradeSignalApi): TradeSignal {
     stopLoss: signal.stopLoss,
     note: signal.note,
     meaning: signal.meaning,
+    isFree: Boolean(signal.isFree),
     releasedLabel: signal.releasedLabel,
     progress: signal.progress,
   };
@@ -94,7 +95,14 @@ export default function SignalDetailScreen() {
           <Text className="text-center font-geist-bold text-[24px] leading-[30px] text-stone-title">
             {signal.asset}
           </Text>
-          <SignalSideBadge side={signal.side} />
+          <View className="flex-row items-center gap-2">
+            <SignalSideBadge side={signal.side} />
+            {signal.isFree ? (
+              <View className="rounded-full bg-[#ECFDF5] px-2.5 py-1">
+                <Text className="font-geist-semibold text-[11px] text-[#059669]">Free</Text>
+              </View>
+            ) : null}
+          </View>
         </View>
 
         <SignalPriceRows

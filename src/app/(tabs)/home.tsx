@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccountBalanceCarousel } from '@/components/home/account-balance-card';
 import { ExploreSection } from '@/components/home/explore-section';
 import { HomeHeader } from '@/components/home/home-header';
+import { Lucky6Fab } from '@/components/home/lucky6-fab';
 import { RecentActivities } from '@/components/home/recent-activities';
 import { SetupBanner } from '@/components/home/setup-banner';
 import { HOME_ACCOUNTS } from '@/constants/home-data';
@@ -132,6 +133,8 @@ export default function HomeScreen() {
           />
         </View>
       </ScrollView>
+
+      <Lucky6Fab />
     </View>
   );
 }
