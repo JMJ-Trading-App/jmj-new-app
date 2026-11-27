@@ -2,6 +2,8 @@
 module.exports = {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
+  // Required on web (SDK 58 / css-interop): media mode throws when the runtime sets scheme.
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {

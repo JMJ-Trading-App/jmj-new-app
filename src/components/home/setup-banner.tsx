@@ -49,21 +49,24 @@ export function SetupBanner({ kycStatus, onActionPress }: SetupBannerProps) {
 
   return (
     <View className="gap-3">
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => setActiveIndex((current) => (current + 1) % slides.length)}
-        className="overflow-hidden rounded-[20px] bg-[#1A1A1A] px-4 py-4">
+      <View className="overflow-hidden rounded-[20px] bg-[#1A1A1A] px-4 py-4">
         <View className="flex-row items-center gap-3">
-          <View className="h-10 w-10 items-center justify-center rounded-xl bg-[#2A2A2A]">
-            <LinkIcon />
-          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Next setup tip"
+            onPress={() => setActiveIndex((current) => (current + 1) % slides.length)}
+            className="min-w-0 flex-1 flex-row items-center gap-3">
+            <View className="h-10 w-10 items-center justify-center rounded-xl bg-[#2A2A2A]">
+              <LinkIcon />
+            </View>
 
-          <View className="min-w-0 flex-1 gap-1">
-            <Text className="font-geist-semibold text-[14px] text-white">{slide.title}</Text>
-            <Text className="font-geist text-[12px] leading-[16px] text-[#D1D5DB]">
-              {slide.description}
-            </Text>
-          </View>
+            <View className="min-w-0 flex-1 gap-1">
+              <Text className="font-geist-semibold text-[14px] text-white">{slide.title}</Text>
+              <Text className="font-geist text-[12px] leading-[16px] text-[#D1D5DB]">
+                {slide.description}
+              </Text>
+            </View>
+          </Pressable>
 
           <Pressable
             accessibilityRole="button"
@@ -72,7 +75,7 @@ export function SetupBanner({ kycStatus, onActionPress }: SetupBannerProps) {
             <Text className="font-geist-semibold text-[12px] text-white">{slide.action}</Text>
           </Pressable>
         </View>
-      </Pressable>
+      </View>
 
       {slides.length > 1 ? (
         <View className="flex-row items-center justify-center gap-1.5">

@@ -69,15 +69,21 @@ export function AccountBalanceCarousel({ accounts }: AccountBalanceCarouselProps
       runOnJS(flipToNext)();
     });
 
+  const tapGesture = Gesture.Tap().onEnd(() => {
+    runOnJS(flipToNext)();
+  });
+
+  const cardGesture = Gesture.Exclusive(swipeGesture, tapGesture);
+
   return (
     <View className="gap-3 px-5">
-      <GestureDetector gesture={swipeGesture}>
-        <Animated.View style={flipStyle}>
-          <Pressable
+      <View className="relative overflow-hidden rounded-[24px]">
+        <GestureDetector gesture={cardGesture}>
+          <Animated.View
+            accessible
             accessibilityRole="button"
             accessibilityLabel={`${account.label}. Tap or swipe to flip accounts`}
-            onPress={flipToNext}
-            className="overflow-hidden rounded-[24px]">
+            style={flipStyle}>
             <LinearGradient
               colors={[...CARD_GRADIENT.colors]}
               locations={[...CARD_GRADIENT.locations]}
@@ -86,7 +92,7 @@ export function AccountBalanceCarousel({ accounts }: AccountBalanceCarouselProps
               style={{ paddingHorizontal: 20, paddingVertical: 20, minHeight: 168 }}>
               <Text className="font-geist text-[13px] text-[#9CA3AF]">{account.label}</Text>
 
-              <View className="mt-3 min-w-0 flex-row items-center gap-3">
+              <View className="mt-3 min-w-0 flex-row items-center gap-3 pr-10">
                 <Text
                   numberOfLines={1}
                   adjustsFontSizeToFit
@@ -94,13 +100,6 @@ export function AccountBalanceCarousel({ accounts }: AccountBalanceCarouselProps
                   className="min-w-0 flex-1 font-geist-bold text-[32px] leading-[38px] text-white">
                   {hidden ? '••••••' : account.balance}
                 </Text>
-                  <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={hidden ? 'Show balance' : 'Hide balance'}
-                  hitSlop={8}
-                  onPress={() => setHidden((current) => !current)}>
-                  <EyeIcon />
-                </Pressable>
               </View>
 
               <View className="mt-4 flex-row items-end justify-between">
@@ -127,9 +126,18 @@ export function AccountBalanceCarousel({ accounts }: AccountBalanceCarouselProps
                 ) : null}
               </View>
             </LinearGradient>
-          </Pressable>
-        </Animated.View>
-      </GestureDetector>
+          </Animated.View>
+        </GestureDetector>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={hidden ? 'Show balance' : 'Hide balance'}
+          hitSlop={8}
+          onPress={() => setHidden((current) => !current)}
+          className="absolute right-5 top-[52px] z-10">
+          <EyeIcon />
+        </Pressable>
+      </View>
 
       {accounts.length > 1 ? (
         <View className="flex-row items-center justify-center gap-1.5">
