@@ -57,8 +57,9 @@ export function AccountBalanceCarousel({ accounts }: AccountBalanceCarouselProps
     });
   }
 
+  // Avoid `perspective` — it has crashed some Android GPUs after splash→home.
   const flipStyle = useAnimatedStyle(() => ({
-    transform: [{ perspective: 1200 }, { rotateY: `${rotateY.value}deg` }],
+    transform: [{ rotateY: `${rotateY.value}deg` }],
   }));
 
   const swipeGesture = Gesture.Pan()
@@ -69,66 +70,65 @@ export function AccountBalanceCarousel({ accounts }: AccountBalanceCarouselProps
       runOnJS(flipToNext)();
     });
 
-  const tapGesture = Gesture.Tap().onEnd(() => {
-    runOnJS(flipToNext)();
-  });
-
-  const cardGesture = Gesture.Exclusive(swipeGesture, tapGesture);
-
   return (
     <View className="gap-3 px-5">
       <View className="relative overflow-hidden rounded-[24px]">
-        <GestureDetector gesture={cardGesture}>
-          <Animated.View
-            accessible
-            accessibilityRole="button"
-            accessibilityLabel={`${account.label}. Tap or swipe to flip accounts`}
-            style={flipStyle}>
-            <LinearGradient
-              colors={[...CARD_GRADIENT.colors]}
-              locations={[...CARD_GRADIENT.locations]}
-              start={CARD_GRADIENT.start}
-              end={CARD_GRADIENT.end}
-              style={{ paddingHorizontal: 20, paddingVertical: 20, minHeight: 168 }}>
-              <Text className="font-geist text-[13px] text-[#9CA3AF]">{account.label}</Text>
+        <GestureDetector gesture={swipeGesture}>
+          <Animated.View style={flipStyle}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${account.label}. Tap or swipe to flip accounts`}
+              onPress={flipToNext}
+              className="overflow-hidden rounded-[24px]">
+              <LinearGradient
+                colors={[...CARD_GRADIENT.colors]}
+                locations={[...CARD_GRADIENT.locations]}
+                start={CARD_GRADIENT.start}
+                end={CARD_GRADIENT.end}
+                style={{ paddingHorizontal: 20, paddingVertical: 20, minHeight: 168 }}>
+                <Text className="font-geist text-[13px] text-[#9CA3AF]">{account.label}</Text>
 
-              <View className="mt-3 min-w-0 flex-row items-center gap-3 pr-10">
-                <Text
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.7}
-                  className="min-w-0 flex-1 font-geist-bold text-[32px] leading-[38px] text-white">
-                  {hidden ? '••••••' : account.balance}
-                </Text>
-              </View>
-
-              <View className="mt-4 flex-row items-end justify-between">
-                <View
-                  className={cn(
-                    'flex-row items-center gap-1.5 rounded-full px-2.5 py-1.5',
-                    account.monthlyPositive === false ? 'bg-[#FEE2E2]' : 'bg-[#DCFCE7]',
-                  )}>
-                  <TrendIcon color={account.monthlyPositive === false ? '#991B1B' : '#166534'} />
+                <View className="mt-3 min-w-0 flex-row items-center gap-3 pr-10">
                   <Text
-                    className={cn(
-                      'font-geist-medium text-[12px]',
-                      account.monthlyPositive === false ? 'text-[#991B1B]' : 'text-[#166534]',
-                    )}>
-                    {account.monthlyChange}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.7}
+                    className="min-w-0 flex-1 font-geist-bold text-[32px] leading-[38px] text-white">
+                    {hidden ? '••••••' : account.balance}
                   </Text>
                 </View>
 
-                {accounts.length > 1 ? (
-                  <View className="flex-row items-center gap-1.5">
-                    <Text className="font-geist text-[11px] text-[#9CA3AF]">Tap or swipe to flip</Text>
-                    <HandTapIcon />
+                <View className="mt-4 flex-row items-end justify-between">
+                  <View
+                    className={cn(
+                      'flex-row items-center gap-1.5 rounded-full px-2.5 py-1.5',
+                      account.monthlyPositive === false ? 'bg-[#FEE2E2]' : 'bg-[#DCFCE7]',
+                    )}>
+                    <TrendIcon color={account.monthlyPositive === false ? '#991B1B' : '#166534'} />
+                    <Text
+                      className={cn(
+                        'font-geist-medium text-[12px]',
+                        account.monthlyPositive === false ? 'text-[#991B1B]' : 'text-[#166534]',
+                      )}>
+                      {account.monthlyChange}
+                    </Text>
                   </View>
-                ) : null}
-              </View>
-            </LinearGradient>
+
+                  {accounts.length > 1 ? (
+                    <View className="flex-row items-center gap-1.5">
+                      <Text className="font-geist text-[11px] text-[#9CA3AF]">
+                        Tap or swipe to flip
+                      </Text>
+                      <HandTapIcon />
+                    </View>
+                  ) : null}
+                </View>
+              </LinearGradient>
+            </Pressable>
           </Animated.View>
         </GestureDetector>
 
+        {/* Sibling (not nested) so web never nests <button> and Android eye taps stay reliable. */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={hidden ? 'Show balance' : 'Hide balance'}

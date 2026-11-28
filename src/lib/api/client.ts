@@ -1,4 +1,4 @@
-import { File, UploadType } from 'expo-file-system';
+import { File as ExpoFile, UploadType } from 'expo-file-system';
 import { copyAsync, cacheDirectory } from 'expo-file-system/legacy';
 import { Platform } from 'react-native';
 
@@ -194,7 +194,7 @@ async function uploadWithExpoFile<T>(
   file: { uri: string; name: string; type: string },
   token: string,
 ): Promise<T> {
-  const uploadFile = new File(file.uri);
+  const uploadFile = new ExpoFile(file.uri);
   const result = await withTimeout(
     uploadFile.upload(url, {
       uploadType: UploadType.MULTIPART,
@@ -236,12 +236,17 @@ export async function apiUpload<T>(
   const url = buildApiUrl(path);
 
   if (Platform.OS === 'web') {
+    // Browser FormData needs a real Blob — { uri, name, type } only works in RN.
+    // Do not use expo-file-system's File here; it shadows the browser File API.
+    const blobResponse = await fetch(file.uri);
+    if (!blobResponse.ok) {
+      throw new ApiError('Could not read the selected file for upload.', 0);
+    }
+    const blob = await blobResponse.blob();
+    const filename = file.name || 'upload.bin';
     const form = new FormData();
-    form.append('file', {
-      uri: file.uri,
-      name: file.name,
-      type: file.type,
-    } as unknown as Blob);
+    // Third arg sets Content-Disposition filename so Multer fills `file`.
+    form.append('file', blob, filename);
 
     return apiRequest<T>(path, {
       method: 'POST',
