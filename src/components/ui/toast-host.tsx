@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { cn } from '@/lib/cn';
@@ -40,28 +39,27 @@ function toneClasses(tone: ToastItem['tone']) {
 function ToastCard({ toast }: { toast: ToastItem }) {
   const tones = toneClasses(toast.tone);
 
+  // No Reanimated layout animations / shadow-* (css-interop) — both have crashed Android APKs.
   return (
-    <Animated.View entering={FadeInUp.duration(220)} exiting={FadeOutUp.duration(180)}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Dismiss notification"
-        onPress={() => dismissToast(toast.id)}
-        className={cn(
-          'overflow-hidden rounded-[14px] border px-4 py-3 shadow-sm',
-          tones.container,
-        )}
-        style={({ pressed }) => [pressed && { opacity: 0.92 }]}>
-        <View className={cn('absolute bottom-0 left-0 top-0 w-1', tones.accent)} />
-        {toast.title ? (
-          <Text className={cn('mb-0.5 font-geist-semibold text-[14px]', tones.title)}>
-            {toast.title}
-          </Text>
-        ) : null}
-        <Text className={cn('font-geist text-[13px] leading-[18px]', tones.message)}>
-          {toast.message}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Dismiss notification"
+      onPress={() => dismissToast(toast.id)}
+      className={cn('overflow-hidden rounded-[14px] border px-4 py-3', tones.container)}
+      style={({ pressed }) => [
+        pressed && { opacity: 0.92 },
+        Platform.OS === 'android' ? { elevation: 2 } : null,
+      ]}>
+      <View className={cn('absolute bottom-0 left-0 top-0 w-1', tones.accent)} />
+      {toast.title ? (
+        <Text className={cn('mb-0.5 font-geist-semibold text-[14px]', tones.title)}>
+          {toast.title}
         </Text>
-      </Pressable>
-    </Animated.View>
+      ) : null}
+      <Text className={cn('font-geist text-[13px] leading-[18px]', tones.message)}>
+        {toast.message}
+      </Text>
+    </Pressable>
   );
 }
 

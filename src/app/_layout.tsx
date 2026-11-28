@@ -44,15 +44,19 @@ function PushRegistration() {
   }, [hydrated, isAuthenticated]);
 
   useEffect(() => {
-    responseListener.current =
-      Notifications.addNotificationResponseReceivedListener((response) => {
-        const href = response.notification.request.content.data?.href;
-        if (typeof href === 'string' && href.length > 0) {
-          router.push(href as Href);
-          return;
-        }
-        router.push('/notifications' as Href);
-      });
+    try {
+      responseListener.current =
+        Notifications.addNotificationResponseReceivedListener((response) => {
+          const href = response.notification.request.content.data?.href;
+          if (typeof href === 'string' && href.length > 0) {
+            router.push(href as Href);
+            return;
+          }
+          router.push('/notifications' as Href);
+        });
+    } catch {
+      // Native modules can throw in release if FCM isn't ready yet.
+    }
 
     return () => {
       responseListener.current?.remove();

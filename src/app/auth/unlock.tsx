@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { InteractionManager, Platform, View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -103,28 +103,25 @@ export default function UnlockScreen() {
     if (!ready) return;
 
     let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const interaction = InteractionManager.runAfterInteractions(() => {
-      // Android drops BiometricPrompt when it starts before the activity is resumed.
-      timer = setTimeout(() => {
-        if (cancelled || attemptedBiometrics.current) return;
-        void (async () => {
-          const pinReady = await hasLocalPin();
-          const biometricsOn =
-            (await isBiometricsEnabledLocally()) || Boolean(user?.biometricsEnabled);
-          const canBio =
-            biometricsOn && pinReady && (await canUseDeviceBiometrics());
-          if (cancelled || !canBio || attemptedBiometrics.current) return;
-          attemptedBiometrics.current = true;
-          await tryBiometricsRef.current();
-        })();
-      }, Platform.OS === 'android' ? 400 : 0);
-    });
+    // InteractionManager was removed in RN 0.88 — delay with setTimeout instead.
+    // Android drops BiometricPrompt when it starts before the activity is resumed.
+    const timer = setTimeout(() => {
+      if (cancelled || attemptedBiometrics.current) return;
+      void (async () => {
+        const pinReady = await hasLocalPin();
+        const biometricsOn =
+          (await isBiometricsEnabledLocally()) || Boolean(user?.biometricsEnabled);
+        const canBio =
+          biometricsOn && pinReady && (await canUseDeviceBiometrics());
+        if (cancelled || !canBio || attemptedBiometrics.current) return;
+        attemptedBiometrics.current = true;
+        await tryBiometricsRef.current();
+      })();
+    }, Platform.OS === 'android' ? 400 : 0);
 
     return () => {
       cancelled = true;
-      interaction.cancel();
-      if (timer) clearTimeout(timer);
+      clearTimeout(timer);
     };
   }, [ready, user?.biometricsEnabled]);
 
