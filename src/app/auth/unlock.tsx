@@ -108,14 +108,18 @@ export default function UnlockScreen() {
     const timer = setTimeout(() => {
       if (cancelled || attemptedBiometrics.current) return;
       void (async () => {
-        const pinReady = await hasLocalPin();
-        const biometricsOn =
-          (await isBiometricsEnabledLocally()) || Boolean(user?.biometricsEnabled);
-        const canBio =
-          biometricsOn && pinReady && (await canUseDeviceBiometrics());
-        if (cancelled || !canBio || attemptedBiometrics.current) return;
-        attemptedBiometrics.current = true;
-        await tryBiometricsRef.current();
+        try {
+          const pinReady = await hasLocalPin();
+          const biometricsOn =
+            (await isBiometricsEnabledLocally()) || Boolean(user?.biometricsEnabled);
+          const canBio =
+            biometricsOn && pinReady && (await canUseDeviceBiometrics());
+          if (cancelled || !canBio || attemptedBiometrics.current) return;
+          attemptedBiometrics.current = true;
+          await tryBiometricsRef.current();
+        } catch {
+          // Never crash unlock flow from background biometric probing.
+        }
       })();
     }, Platform.OS === 'android' ? 400 : 0);
 

@@ -1,4 +1,5 @@
-import type { BottomTabBarProps } from 'expo-router/tabs';
+import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -21,6 +22,12 @@ const TAB_ICONS = {
 } as const;
 
 type TabName = keyof typeof TAB_ICONS;
+const TAB_HREF: Record<TabName, '/(tabs)/home' | '/(tabs)/invest' | '/(tabs)/pool' | '/(tabs)/more'> = {
+  home: '/(tabs)/home',
+  invest: '/(tabs)/invest',
+  pool: '/(tabs)/pool',
+  more: '/(tabs)/more',
+};
 
 export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
@@ -52,14 +59,23 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
           const color = isFocused ? ACTIVE_COLOR : INACTIVE_COLOR;
 
           function onPress() {
-            const event = navigation.emit({
-              type: 'tabPress',
-              target: route.key,
-              canPreventDefault: true,
-            });
+            // Some Expo Router native builds can provide tabBar props without navigation.
+            if (navigation && typeof navigation.emit === 'function') {
+              const event = navigation.emit({
+                type: 'tabPress',
+                target: route.key,
+                canPreventDefault: true,
+              });
 
-            if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name, route.params);
+              if (!isFocused && !event.defaultPrevented) {
+                navigation.navigate(route.name, route.params);
+              }
+              return;
+            }
+
+            if (!isFocused) {
+              const tabName = route.name as TabName;
+              router.replace(TAB_HREF[tabName]);
             }
           }
 
