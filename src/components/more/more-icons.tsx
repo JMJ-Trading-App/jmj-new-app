@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 type IconProps = {
@@ -161,18 +162,14 @@ export function TradingClassesIcon({ color = '#1C1917', size = 22 }: IconProps) 
   );
 }
 
-export function LuckySixIcon({ color = '#1C1917', size = 22 }: IconProps) {
+export function LuckySixIcon({ size = 22 }: IconProps) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Circle cx={12} cy={12} r={8.25} stroke={color} strokeWidth={1.6} />
-      <Path
-        d="M13.6 9.4C13.2 8.8 12.5 8.4 11.7 8.4C10.2 8.4 9.1 9.6 9.1 11.3C9.1 13.1 10.3 14.4 12 14.4C13.2 14.4 14.2 13.7 14.5 12.7H12.8"
-        stroke={color}
-        strokeWidth={1.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
+    <Image
+      source={require('@/assets/images/icons/lucky6-logo.png')}
+      style={{ width: size, height: size }}
+      contentFit="contain"
+      accessibilityLabel="JMJ Lucky6"
+    />
   );
 }
 

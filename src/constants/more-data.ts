@@ -117,7 +117,6 @@ export const MORE_SECTIONS: MoreMenuSection[] = [
     title: 'SUPPORT',
     items: [
       { id: 'help', label: 'Help Center', icon: 'help', href: '/help-center' },
-      { id: 'contact', label: 'Contact Support', icon: 'whatsapp', href: '/support-message' },
       {
         id: 'whatsapp',
         label: 'Contact Us on WhatsApp',

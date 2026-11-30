@@ -39,7 +39,7 @@ export function Lucky6Fab({ bottomInset = BottomTabInset }: Lucky6FabProps) {
         accessibilityRole="button"
         accessibilityLabel="Open JMJ Lucky6"
         onPress={() => router.push('/lucky-6' as Href)}
-        className="h-14 w-14 items-center justify-center rounded-full bg-[#F5C518]"
+        className="h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-black"
         style={({ pressed }) => [
           {
             opacity: pressed ? 0.9 : 1,
@@ -50,7 +50,7 @@ export function Lucky6Fab({ bottomInset = BottomTabInset }: Lucky6FabProps) {
             elevation: 6,
           },
         ]}>
-        <LuckySixIcon color="#1C1917" size={28} />
+        <LuckySixIcon size={36} />
       </Pressable>
     </View>
   );
