@@ -1,13 +1,7 @@
 import { Image } from 'expo-image';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
-import { StyleSheet } from 'react-native';
-import Animated, {
-  runOnJS,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import { Platform, StyleSheet, View } from 'react-native';
 
 export const SplashColors = {
   yellow: '#F5C518',
@@ -17,44 +11,48 @@ type SplashOverlayProps = {
   ready: boolean;
 };
 
+/**
+ * Native splash cover. Avoid Reanimated here — fading/unmounting an Animated.View
+ * while home mounts has crashed Android release APKs (New Arch + Reanimated 4).
+ */
 export function SplashOverlay({ ready }: SplashOverlayProps) {
   const [visible, setVisible] = useState(true);
-  const opacity = useSharedValue(1);
 
   useEffect(() => {
-    if (!ready) {
-      return;
-    }
+    if (!ready) return;
 
-    SplashScreen.hideAsync()
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    void SplashScreen.hideAsync()
       .catch(() => undefined)
       .finally(() => {
-        opacity.value = withTiming(0, { duration: 400 }, (finished) => {
-          if (finished) {
-            runOnJS(setVisible)(false);
-          }
-        });
+        if (cancelled) return;
+        // Instant hide on Android; short delay elsewhere so native splash fade can finish.
+        const delay = Platform.OS === 'android' ? 0 : 350;
+        timer = setTimeout(() => {
+          if (!cancelled) setVisible(false);
+        }, delay);
       });
-  }, [opacity, ready]);
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-  }));
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [ready]);
 
   if (!visible) {
     return null;
   }
 
   return (
-    <Animated.View
-      pointerEvents={ready ? 'none' : 'auto'}
-      style={[styles.overlay, animatedStyle]}>
+    <View pointerEvents={ready ? 'none' : 'auto'} style={styles.overlay}>
       <Image
         source={require('@/assets/images/splash-screen.png')}
         style={styles.image}
         contentFit="cover"
       />
-    </Animated.View>
+    </View>
   );
 }
 

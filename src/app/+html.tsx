@@ -1,13 +1,16 @@
-import { ScrollViewStyleReset } from 'expo-router/html';
+import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
 
 /**
- * Web-only root HTML for static export.
- * Runs in Node during `expo export` — no browser APIs or global CSS imports here.
+ * Web-only root HTML for static/server export (SDK 58+).
+ * Must render headNodes/bodyNodes or the JS bundle never hydrates.
  */
 export default function Root({ children }: PropsWithChildren) {
+  const { htmlAttributes, bodyAttributes, headNodes, bodyNodes } =
+    useServerDocumentContext();
+
   return (
-    <html lang="en">
+    <html lang="en" {...htmlAttributes}>
       <head>
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
@@ -34,8 +37,12 @@ export default function Root({ children }: PropsWithChildren) {
             `,
           }}
         />
+        {headNodes}
       </head>
-      <body>{children}</body>
+      <body {...bodyAttributes}>
+        {children}
+        {bodyNodes}
+      </body>
     </html>
   );
 }

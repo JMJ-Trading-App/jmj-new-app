@@ -24,8 +24,6 @@
     max-width: 430px;
     margin-left: auto;
     margin-right: auto;
-    /* Avoid box-shadow here — NativeWind's css-interop falls through into
-       aspect-ratio parsing and crashes the Metro bundle (missing return). */
     outline: 1px solid rgba(0, 0, 0, 0.06);
   }
 }

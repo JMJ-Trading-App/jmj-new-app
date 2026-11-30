@@ -1,19 +1,40 @@
 import { router, type Href } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View, type ViewStyle } from 'react-native';
 
 import { LuckySixIcon } from '@/components/more/more-icons';
-import { BottomTabInset } from '@/constants/theme';
+import { BottomTabInset, MaxContentWidth } from '@/constants/theme';
 
 type Lucky6FabProps = {
   bottomInset?: number;
 };
 
+const FAB_RIGHT = 20;
+
 export function Lucky6Fab({ bottomInset = BottomTabInset }: Lucky6FabProps) {
+  const bottom = bottomInset + 8;
+
+  // Web tab bar is position:fixed (zIndex 100). Absolute FABs paint under it and
+  // scroll away with the tall content box — mirror fixed + higher z-index.
+  const containerStyle: ViewStyle =
+    Platform.OS === 'web'
+      ? {
+          position: 'fixed',
+          bottom,
+          // Keep the FAB inside the centered phone frame on wide viewports.
+          right: `max(${FAB_RIGHT}px, calc((100vw - ${MaxContentWidth}px) / 2 + ${FAB_RIGHT}px))` as unknown as number,
+          zIndex: 110,
+        }
+      : {
+          position: 'absolute',
+          bottom: 0,
+          right: 0,
+          paddingBottom: bottom,
+          paddingHorizontal: FAB_RIGHT,
+          zIndex: 50,
+        };
+
   return (
-    <View
-      pointerEvents="box-none"
-      className="absolute bottom-0 right-0 items-end px-5"
-      style={{ paddingBottom: bottomInset + 8 }}>
+    <View pointerEvents="box-none" style={containerStyle} className="items-end">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Open JMJ Lucky6"

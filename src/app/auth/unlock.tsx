@@ -103,22 +103,12 @@ export default function UnlockScreen() {
     if (!ready) return;
 
     let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    // SDK 58 removed InteractionManager — schedule after the UI settles.
-    const scheduleIdle = (cb: () => void) => {
-      if (typeof globalThis.requestIdleCallback === 'function') {
-        const id = globalThis.requestIdleCallback(cb);
-        return () => globalThis.cancelIdleCallback(id);
-      }
-      const id = setTimeout(cb, 0);
-      return () => clearTimeout(id);
-    };
-
-    const cancelIdle = scheduleIdle(() => {
-      // Android drops BiometricPrompt when it starts before the activity is resumed.
-      timer = setTimeout(() => {
-        if (cancelled || attemptedBiometrics.current) return;
-        void (async () => {
+    // InteractionManager was removed in RN 0.88 — delay with setTimeout instead.
+    // Android drops BiometricPrompt when it starts before the activity is resumed.
+    const timer = setTimeout(() => {
+      if (cancelled || attemptedBiometrics.current) return;
+      void (async () => {
+        try {
           const pinReady = await hasLocalPin();
           const biometricsOn =
             (await isBiometricsEnabledLocally()) || Boolean(user?.biometricsEnabled);
@@ -127,14 +117,15 @@ export default function UnlockScreen() {
           if (cancelled || !canBio || attemptedBiometrics.current) return;
           attemptedBiometrics.current = true;
           await tryBiometricsRef.current();
-        })();
-      }, Platform.OS === 'android' ? 400 : 0);
-    });
+        } catch {
+          // Never crash unlock flow from background biometric probing.
+        }
+      })();
+    }, Platform.OS === 'android' ? 400 : 0);
 
     return () => {
       cancelled = true;
-      cancelIdle();
-      if (timer) clearTimeout(timer);
+      clearTimeout(timer);
     };
   }, [ready, user?.biometricsEnabled]);
 
