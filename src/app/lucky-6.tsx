@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ReviewsCarousel } from '@/components/lucky6/reviews-carousel';
 import { Button } from '@/components/ui/button';
 import { alertError, alertSuccess } from '@/lib/errors';
 import {
@@ -197,6 +198,8 @@ export default function Lucky6Screen() {
               {data.motivationalMessage}
             </Text>
           </View>
+
+          <ReviewsCarousel />
 
           <View className="rounded-[20px] bg-white p-5">
             <Text className="font-geist-semibold text-[15px] text-stone-title">
