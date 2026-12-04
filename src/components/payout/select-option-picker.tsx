@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { Modal, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -79,7 +79,7 @@ export function SelectOptionPicker({
                     {option.label}
                   </Text>
                   {selected ? (
-                    <SymbolView
+                    <AppSymbol
                       name={{ ios: 'checkmark', android: 'check', web: 'check' }}
                       size={16}
                       tintColor="#C4A015"

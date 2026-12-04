@@ -1,16 +1,16 @@
 import { Pressable, Text, View } from 'react-native';
 
-import { IosCompanionNotice } from '@/components/payments/ios-companion-notice';
+import { CompanionNotice } from '@/components/payments/ios-companion-notice';
 import { AccessEndedBadge } from '@/components/signals/signals-icons';
 import { SIGNALS_ENDED } from '@/constants/signals-data';
-import { isIosPurchaseBlocked } from '@/lib/payments-gate';
+import { isAppPurchaseBlocked } from '@/lib/payments-gate';
 
 type SignalsAccessEndedProps = {
   onSeePlans?: () => void;
 };
 
 export function SignalsAccessEnded({ onSeePlans }: SignalsAccessEndedProps) {
-  const blocked = isIosPurchaseBlocked();
+  const blocked = isAppPurchaseBlocked();
 
   return (
     <View className="items-center gap-4 px-2 pt-2">
@@ -26,7 +26,7 @@ export function SignalsAccessEnded({ onSeePlans }: SignalsAccessEndedProps) {
       </View>
 
       {blocked ? (
-        <IosCompanionNotice className="w-full gap-2 rounded-[18px] border border-[#E7E5E4] bg-[#F7F7F5] px-4 py-4" />
+        <CompanionNotice className="w-full gap-2 rounded-[18px] border border-[#E7E5E4] bg-[#F7F7F5] px-4 py-4" />
       ) : (
         <Pressable
           accessibilityRole="button"

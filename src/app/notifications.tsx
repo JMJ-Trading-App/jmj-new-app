@@ -1,5 +1,5 @@
 import { router, useFocusEffect, type Href } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -124,7 +124,7 @@ export default function NotificationsScreen() {
             accessibilityLabel="Go back"
             onPress={() => router.back()}
             className="h-10 w-10 items-center justify-center rounded-full bg-[#F3F4F6]">
-            <SymbolView name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
+            <AppSymbol name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
           </Pressable>
 
           <View className="items-center">

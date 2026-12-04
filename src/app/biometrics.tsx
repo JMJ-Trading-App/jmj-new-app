@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { useCallback, useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -99,7 +99,7 @@ export default function BiometricsScreen() {
             accessibilityLabel="Go back"
             onPress={() => router.back()}
             className="h-11 w-11 items-center justify-center rounded-full bg-[#F3F4F6]">
-            <SymbolView
+            <AppSymbol
               name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }}
               size={20}
               tintColor="#1C1917"

@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { useState } from 'react';
 import Svg, { Ellipse } from 'react-native-svg';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
@@ -101,7 +101,7 @@ export default function KycSelfieScreen() {
           {uploading ? (
             <ActivityIndicator color="#FFFFFF" />
           ) : (
-            <SymbolView name="camera.fill" size={18} tintColor="#FFFFFF" />
+            <AppSymbol name="camera.fill" size={18} tintColor="#FFFFFF" />
           )}
           <Text className="font-geist-semibold text-[16px] text-white">
             {uploading ? 'Uploading…' : selfieUri ? 'Retake & Continue' : 'Take Photo'}

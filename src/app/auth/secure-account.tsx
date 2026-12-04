@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Platform, Switch, View } from 'react-native';
@@ -124,7 +124,7 @@ export default function SecureAccountScreen() {
         <PinInput value={pin} />
 
         <View className="flex-row items-center gap-2 rounded-xl border border-border px-4 py-4">
-          <SymbolView
+          <AppSymbol
             name={{ ios: 'touchid', android: 'fingerprint', web: 'fingerprint' }}
             size={22}
             tintColor="#000000"

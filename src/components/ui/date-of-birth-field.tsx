@@ -1,7 +1,7 @@
 import DateTimePicker, {
   type DateTimePickerEvent,
 } from '@react-native-community/datetimepicker';
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { useMemo, useState } from 'react';
 import { Modal, Platform, Pressable, TextInput, View } from 'react-native';
 
@@ -89,7 +89,7 @@ export function DateOfBirthField({
             hitSlop={8}
             onPress={openPicker}
             className="w-7 h-7 items-center justify-center ml-1">
-            <SymbolView name="calendar" size={20} tintColor="#6B7280" weight="regular" />
+            <AppSymbol name="calendar" size={20} tintColor="#6B7280" weight="regular" />
           </Pressable>
         </View>
       </View>

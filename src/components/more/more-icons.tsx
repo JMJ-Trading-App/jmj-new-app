@@ -162,11 +162,11 @@ export function TradingClassesIcon({ color = '#1C1917', size = 22 }: IconProps) 
   );
 }
 
-export function LuckySixIcon({ size = 22 }: IconProps) {
+export function LuckySixIcon({ color, size = 22 }: IconProps) {
   return (
     <Image
       source={require('@/assets/images/icons/lucky6-logo.png')}
-      style={{ width: size, height: size }}
+      style={{ width: size, height: size, ...(color ? { tintColor: color } : null) }}
       contentFit="contain"
       accessibilityLabel="JMJ Lucky6"
     />

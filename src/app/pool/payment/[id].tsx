@@ -1,10 +1,10 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { IosCompanionNotice } from '@/components/payments/ios-companion-notice';
+import { CompanionNotice } from '@/components/payments/ios-companion-notice';
 import { Button } from '@/components/ui/button';
 import {
   getPoolJoinProjection,
@@ -17,7 +17,7 @@ import { cn } from '@/lib/cn';
 import { alertError, alertSuccess } from '@/lib/errors';
 import { fetchFxRates } from '@/lib/fx';
 import { quoteCheckout, type FxRates } from '@/lib/fx-quote';
-import { assertPurchasesAllowed, isIosPurchaseBlocked } from '@/lib/payments-gate';
+import { assertPurchasesAllowed, isAppPurchaseBlocked } from '@/lib/payments-gate';
 import { fetchPool, joinPool } from '@/lib/pool';
 import { setPoolSubmitResult } from '@/lib/pool-draft';
 import { isHostedCheckout, openHostedCheckout, waitForWhopPayment } from '@/lib/whop-checkout';
@@ -59,7 +59,7 @@ function mapPool(pool: PoolItemApi): PoolItem {
 
 export default function PoolPaymentScreen() {
   const insets = useSafeAreaInsets();
-  const blocked = isIosPurchaseBlocked();
+  const blocked = isAppPurchaseBlocked();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [accepted, setAccepted] = useState(false);
   const [pool, setPool] = useState<PoolItem | null>(null);
@@ -161,7 +161,7 @@ export default function PoolPaymentScreen() {
             accessibilityLabel="Go back"
             onPress={() => router.back()}
             className="h-11 w-11 items-center justify-center rounded-full bg-[#F3F4F6]">
-            <SymbolView name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
+            <AppSymbol name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
           </Pressable>
           <Text className="flex-1 text-center font-geist-bold text-[18px] text-stone-title">
             Payment
@@ -172,7 +172,7 @@ export default function PoolPaymentScreen() {
 
       {blocked ? (
         <View className="flex-1 px-5 pt-4">
-          <IosCompanionNotice />
+          <CompanionNotice />
           <View className="mt-6" style={{ paddingBottom: Math.max(insets.bottom, 24) }}>
             <Button label="Go back" onPress={() => router.back()} />
           </View>

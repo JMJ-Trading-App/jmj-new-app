@@ -16,6 +16,8 @@ export type ReferralSummary = {
   shareMessage: string;
   referralCount: number;
   friendsSaved: number;
+  referralPoints: number;
+  monthReferralPoints: number;
   invites: FriendInviteItem[];
 };
 

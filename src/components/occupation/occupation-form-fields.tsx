@@ -1,5 +1,5 @@
 import { Pressable, Text, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 
 import { cn } from '@/lib/cn';
 
@@ -30,7 +30,7 @@ export function OccupationSelectRow({
             {value}
           </Text>
         </View>
-        <SymbolView name="chevron.down" size={16} tintColor="#9CA3AF" weight="medium" />
+        <AppSymbol name="chevron.down" size={16} tintColor="#9CA3AF" weight="medium" />
       </Pressable>
       {showDivider ? <View className="h-px bg-[#E8E4DA]" /> : null}
     </View>

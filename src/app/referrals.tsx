@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -96,7 +96,7 @@ export default function ReferralsScreen() {
             accessibilityLabel="Go back"
             onPress={() => router.back()}
             className="h-11 w-11 items-center justify-center rounded-full bg-[#F3F4F6]">
-            <SymbolView name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
+            <AppSymbol name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
           </Pressable>
           <Text className="flex-1 text-center font-geist-bold text-[18px] text-stone-title">
             Referrals
@@ -122,10 +122,10 @@ export default function ReferralsScreen() {
               {data?.referralCode ?? '—'}
             </Text>
             <Text className="mt-2 font-geist text-[14px] leading-[20px] text-stone-body">
-              Share your code. When a friend signs up and invests, they count as
-              saved.
+              Share your code. Earn points when referred friends use Signals (2),
+              Classes (3), or Portfolio / Pool Funding (5).
             </Text>
-            <View className="mt-4 flex-row gap-6">
+            <View className="mt-4 flex-row flex-wrap gap-6">
               <View>
                 <Text className="font-geist-bold text-[22px] text-stone-title">
                   {data?.referralCount ?? 0}
@@ -134,9 +134,17 @@ export default function ReferralsScreen() {
               </View>
               <View>
                 <Text className="font-geist-bold text-[22px] text-stone-title">
-                  {data?.friendsSaved ?? 0}
+                  {data?.referralPoints ?? 0}
                 </Text>
-                <Text className="font-geist text-[12px] text-muted">Friends saved</Text>
+                <Text className="font-geist text-[12px] text-muted">
+                  Referral points
+                </Text>
+              </View>
+              <View>
+                <Text className="font-geist-bold text-[22px] text-stone-title">
+                  {data?.monthReferralPoints ?? 0}
+                </Text>
+                <Text className="font-geist text-[12px] text-muted">This month</Text>
               </View>
             </View>
             <View className="mt-4">

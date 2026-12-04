@@ -1,11 +1,11 @@
 import * as WebBrowser from 'expo-web-browser';
 import { router, type Href } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { IosCompanionNotice } from '@/components/payments/ios-companion-notice';
+import { CompanionNotice } from '@/components/payments/ios-companion-notice';
 import { SignalsPlanOption } from '@/components/signals/signals-plan-option';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,7 +15,7 @@ import {
 } from '@/constants/subscriptions-data';
 import type { SubscriptionPlanApi } from '@/lib/api/types';
 import { alertError, alertSuccess } from '@/lib/errors';
-import { assertPurchasesAllowed, isIosPurchaseBlocked } from '@/lib/payments-gate';
+import { assertPurchasesAllowed, isAppPurchaseBlocked } from '@/lib/payments-gate';
 import { isHostedCheckout, openHostedCheckout, waitForWhopPayment } from '@/lib/whop-checkout';
 import {
   checkoutSubscription,
@@ -39,7 +39,7 @@ function mapPlan(plan: SubscriptionPlanApi): SubscriptionPlan {
 
 export default function SignalsPlanScreen() {
   const insets = useSafeAreaInsets();
-  const blocked = isIosPurchaseBlocked();
+  const blocked = isAppPurchaseBlocked();
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -123,7 +123,7 @@ export default function SignalsPlanScreen() {
             accessibilityLabel="Go back"
             onPress={() => router.back()}
             className="h-11 w-11 items-center justify-center rounded-full bg-[#F3F4F6]">
-            <SymbolView name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
+            <AppSymbol name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
           </Pressable>
           <Text className="font-geist-bold text-[24px] text-stone-title">Signals plan</Text>
         </View>
@@ -135,7 +135,7 @@ export default function SignalsPlanScreen() {
         </View>
       ) : blocked ? (
         <View className="flex-1 gap-6 px-5 pt-2">
-          <IosCompanionNotice />
+          <CompanionNotice />
           <Button label="Go back" onPress={() => router.back()} />
         </View>
       ) : (

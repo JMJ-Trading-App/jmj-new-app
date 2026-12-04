@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { Pressable, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -51,7 +51,7 @@ export function NumericKeypad({
             onPress={onBiometricPress}
             className="flex-1 items-center justify-center min-h-14 max-w-[120px]"
             style={({ pressed }) => [pressed && { opacity: 0.5 }]}>
-            <SymbolView
+            <AppSymbol
               name={{ ios: 'touchid', android: 'fingerprint', web: 'fingerprint' }}
               size={28}
               tintColor="#000000"
@@ -77,7 +77,7 @@ export function NumericKeypad({
           onPress={onDelete}
           className="flex-1 items-center justify-center min-h-14 max-w-[120px]"
           style={({ pressed }) => [pressed && { opacity: 0.5 }]}>
-          <SymbolView
+          <AppSymbol
             name={{ ios: 'delete.left', android: 'backspace', web: 'backspace' }}
             size={24}
             tintColor="#000000"

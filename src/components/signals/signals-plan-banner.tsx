@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { SIGNALS_PLAN } from '@/constants/signals-data';
-import { isIosPurchaseBlocked } from '@/lib/payments-gate';
+import { isAppPurchaseBlocked } from '@/lib/payments-gate';
 
 type SignalsPlanBannerProps = {
   name?: string;
@@ -14,7 +14,7 @@ export function SignalsPlanBanner({
   summary,
   onManage,
 }: SignalsPlanBannerProps) {
-  const blocked = isIosPurchaseBlocked();
+  const blocked = isAppPurchaseBlocked();
 
   return (
     <View className="flex-row items-center gap-3 rounded-[16px] border border-[#E8C84A] bg-[#FFF8E9] px-4 py-3.5">

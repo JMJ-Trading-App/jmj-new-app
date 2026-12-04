@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,18 +8,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyActivityIcon } from '@/components/home/home-icons';
 import { InfoCircleIcon } from '@/components/invest/invest-flow-icons';
 import { PayoutAccountCard } from '@/components/invest/payout-account-card';
-import { IosCompanionNotice } from '@/components/payments/ios-companion-notice';
+import { CompanionNotice } from '@/components/payments/ios-companion-notice';
 import { Button } from '@/components/ui/button';
 import type { PayoutAccount } from '@/constants/invest-flow-data';
 import { alertError } from '@/lib/errors';
-import { isIosPurchaseBlocked } from '@/lib/payments-gate';
+import { isAppPurchaseBlocked } from '@/lib/payments-gate';
 import { fetchPool } from '@/lib/pool';
 import { setPoolDraftPool } from '@/lib/pool-draft';
 import { fetchPayoutAccounts } from '@/lib/payout';
 
 export default function PoolPayoutAccountScreen() {
   const insets = useSafeAreaInsets();
-  const blocked = isIosPurchaseBlocked();
+  const blocked = isAppPurchaseBlocked();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [loading, setLoading] = useState(true);
   const [poolName, setPoolName] = useState<string | null>(null);
@@ -91,7 +91,7 @@ export default function PoolPayoutAccountScreen() {
             accessibilityLabel="Go back"
             onPress={() => router.back()}
             className="h-11 w-11 items-center justify-center rounded-full bg-[#F3F4F6]">
-            <SymbolView name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
+            <AppSymbol name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
           </Pressable>
           <Text className="flex-1 text-center font-geist-bold text-[18px] text-stone-title">
             Payout Account
@@ -158,7 +158,7 @@ export default function PoolPayoutAccountScreen() {
       </ScrollView>
 
       <View className="gap-3 px-5" style={{ paddingBottom: Math.max(insets.bottom, 24) }}>
-        {blocked ? <IosCompanionNotice /> : null}
+        {blocked ? <CompanionNotice /> : null}
         {blocked ? (
           <Button label="Go back" onPress={() => router.back()} />
         ) : (

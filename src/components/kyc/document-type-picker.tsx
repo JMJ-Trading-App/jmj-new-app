@@ -1,6 +1,6 @@
 import { Modal, Pressable, Text, View } from 'react-native';
 
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 
 import type { KycDocumentType } from '@/constants/kyc-data';
 import { cn } from '@/lib/cn';
@@ -62,7 +62,7 @@ export function DocumentTypePicker({
                     {option.label}
                   </Text>
                   {selected ? (
-                    <SymbolView name="checkmark" size={16} tintColor="#C4A015" weight="semibold" />
+                    <AppSymbol name="checkmark" size={16} tintColor="#C4A015" weight="semibold" />
                   ) : null}
                 </Pressable>
               );

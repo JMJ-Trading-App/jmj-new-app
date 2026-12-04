@@ -1,11 +1,11 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PercentBadgeIcon } from '@/components/invest/invest-flow-icons';
-import { IosCompanionNotice } from '@/components/payments/ios-companion-notice';
+import { CompanionNotice } from '@/components/payments/ios-companion-notice';
 import { Button } from '@/components/ui/button';
 import { formatUsd, formatUsdParts } from '@/constants/invest-flow-data';
 import {
@@ -16,7 +16,7 @@ import {
 import type { PoolItemApi } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
 import { alertError } from '@/lib/errors';
-import { isIosPurchaseBlocked } from '@/lib/payments-gate';
+import { isAppPurchaseBlocked } from '@/lib/payments-gate';
 import { fetchPool } from '@/lib/pool';
 import { setPoolDraftPool } from '@/lib/pool-draft';
 
@@ -50,7 +50,7 @@ function mapPool(pool: PoolItemApi): PoolItem {
 
 export default function JoinPoolScreen() {
   const insets = useSafeAreaInsets();
-  const blocked = isIosPurchaseBlocked();
+  const blocked = isAppPurchaseBlocked();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [accepted, setAccepted] = useState(false);
   const [pool, setPool] = useState<PoolItem | null>(null);
@@ -109,7 +109,7 @@ export default function JoinPoolScreen() {
               accessibilityLabel="Go back"
               onPress={() => router.back()}
               className="h-11 w-11 items-center justify-center rounded-full bg-[#F3F4F6]">
-              <SymbolView name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
+              <AppSymbol name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
             </Pressable>
             <Text className="flex-1 text-center font-geist-bold text-[18px] text-stone-title">
               Join Pool
@@ -118,7 +118,7 @@ export default function JoinPoolScreen() {
           </View>
         </View>
         <View className="flex-1 gap-6 px-5 pt-4">
-          <IosCompanionNotice />
+          <CompanionNotice />
           <Button label="Go back" onPress={() => router.back()} />
         </View>
       </View>
@@ -134,7 +134,7 @@ export default function JoinPoolScreen() {
             accessibilityLabel="Go back"
             onPress={() => router.back()}
             className="h-11 w-11 items-center justify-center rounded-full bg-[#F3F4F6]">
-            <SymbolView name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
+            <AppSymbol name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
           </Pressable>
           <Text className="flex-1 text-center font-geist-bold text-[18px] text-stone-title">
             Join Pool

@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -130,7 +130,7 @@ export default function Lucky6Screen() {
             accessibilityLabel="Go back"
             onPress={() => router.back()}
             className="h-11 w-11 items-center justify-center rounded-full bg-[#F3F4F6]">
-            <SymbolView name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
+            <AppSymbol name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
           </Pressable>
           <Text className="flex-1 text-center font-geist-bold text-[18px] text-stone-title">
             JMJ Lucky6
@@ -277,6 +277,34 @@ export default function Lucky6Screen() {
               </View>
             )}
           </View>
+
+          {data.previousResults && data.previousResults.length > 0 ? (
+            <View className="rounded-[20px] bg-white p-5">
+              <Text className="font-geist-semibold text-[15px] text-stone-title">
+                Previous results
+              </Text>
+              <View className="mt-3 gap-3">
+                {data.previousResults.map((result) => (
+                  <View
+                    key={result.id}
+                    className="flex-row items-center justify-between gap-3">
+                    <View className="flex-1">
+                      <Text className="font-geist-medium text-[14px] text-stone-title">
+                        {result.title}
+                      </Text>
+                      <Text className="font-geist text-[12px] text-muted">
+                        {result.jackpotLabel}
+                        {result.jackpotWon ? ' · Jackpot won' : ' · Rollover'}
+                      </Text>
+                    </View>
+                    <Text className="font-geist-bold text-[18px] tracking-[0.12em] text-stone-title">
+                      {result.winningNumber}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          ) : null}
 
           <View className="rounded-[20px] bg-white p-5">
             <Text className="font-geist-semibold text-[15px] text-stone-title">

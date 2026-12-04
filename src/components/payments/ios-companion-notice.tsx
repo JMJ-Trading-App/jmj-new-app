@@ -1,21 +1,18 @@
 import { Text, View } from 'react-native';
 
-import {
-  IOS_COMPANION_BODY,
-  IOS_COMPANION_TITLE,
-} from '@/lib/payments-gate';
+import { COMPANION_BODY, COMPANION_TITLE } from '@/lib/payments-gate';
 
-type IosCompanionNoticeProps = {
+type CompanionNoticeProps = {
   title?: string;
   body?: string;
   className?: string;
 };
 
-export function IosCompanionNotice({
-  title = IOS_COMPANION_TITLE,
-  body = IOS_COMPANION_BODY,
+export function CompanionNotice({
+  title = COMPANION_TITLE,
+  body = COMPANION_BODY,
   className,
-}: IosCompanionNoticeProps) {
+}: CompanionNoticeProps) {
   return (
     <View
       className={
@@ -27,3 +24,6 @@ export function IosCompanionNotice({
     </View>
   );
 }
+
+/** @deprecated Prefer CompanionNotice */
+export const IosCompanionNotice = CompanionNotice;

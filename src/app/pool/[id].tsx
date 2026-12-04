@@ -1,18 +1,18 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { WhatsAppIcon } from '@/components/invest/invest-flow-icons';
-import { IosCompanionNotice } from '@/components/payments/ios-companion-notice';
+import { CompanionNotice } from '@/components/payments/ios-companion-notice';
 import { CheckmarkBadgeIcon } from '@/components/pool/pool-icons';
 import { Button } from '@/components/ui/button';
 import { type PoolItem, type PoolStatus } from '@/constants/pool-data';
 import type { PoolItemApi } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
 import { alertError, alertSuccess } from '@/lib/errors';
-import { isIosPurchaseBlocked } from '@/lib/payments-gate';
+import { isAppPurchaseBlocked } from '@/lib/payments-gate';
 import { fetchPool, togglePoolNotify } from '@/lib/pool';
 import { resetPoolDraft, setPoolDraftPool } from '@/lib/pool-draft';
 import { useSupportSettings } from '@/hooks/use-support-settings';
@@ -138,7 +138,7 @@ export default function PoolDetailScreen() {
             accessibilityLabel="Go back"
             onPress={() => router.back()}
             className="h-11 w-11 items-center justify-center rounded-full bg-[#F3F4F6]">
-            <SymbolView name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
+            <AppSymbol name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
           </Pressable>
 
           {isCompleted ? (
@@ -157,7 +157,7 @@ export default function PoolDetailScreen() {
                   });
                 }}
                 className="h-11 w-11 items-center justify-center rounded-full bg-[#F3F4F6]">
-                <SymbolView name="square.and.arrow.up" size={18} tintColor="#1C1917" weight="medium" />
+                <AppSymbol name="square.and.arrow.up" size={18} tintColor="#1C1917" weight="medium" />
               </Pressable>
             </>
           ) : !hasPosition ? (
@@ -415,7 +415,7 @@ function JoinablePoolDetail({
   const status = STATUS_STYLES[pool.status];
   const isJoinable = pool.status === 'active';
   const isUpcoming = pool.status === 'upcoming';
-  const purchaseBlocked = isIosPurchaseBlocked();
+  const purchaseBlocked = isAppPurchaseBlocked();
 
   return (
     <>
@@ -489,7 +489,7 @@ function JoinablePoolDetail({
       </ScrollView>
 
       <View className="gap-3 px-5" style={{ paddingBottom: Math.max(bottomInset, 24) }}>
-        {isJoinable && purchaseBlocked ? <IosCompanionNotice /> : null}
+        {isJoinable && purchaseBlocked ? <CompanionNotice /> : null}
         {isJoinable && purchaseBlocked ? null : (
           <Button
             label={pool.ctaLabel}

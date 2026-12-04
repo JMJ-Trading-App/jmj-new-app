@@ -50,7 +50,7 @@ export function Lucky6Fab({ bottomInset = BottomTabInset }: Lucky6FabProps) {
             elevation: 6,
           },
         ]}>
-        <LuckySixIcon size={36} />
+        <LuckySixIcon size={40} color="#FFFFFF" />
       </Pressable>
     </View>
   );

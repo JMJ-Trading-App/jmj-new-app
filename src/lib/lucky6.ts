@@ -16,6 +16,19 @@ export type Lucky6EarnMore = {
   detail?: string;
 };
 
+export type Lucky6PreviousResult = {
+  id: string;
+  yearMonth: string;
+  title: string;
+  status: string;
+  winningNumber: string;
+  jackpotNgn: number;
+  jackpotLabel: string;
+  jackpotWon: boolean;
+  drawnAt: string | null;
+  publishedAt: string | null;
+};
+
 export type Lucky6Home =
   | {
       enabled: false;
@@ -26,6 +39,9 @@ export type Lucky6Home =
       verified: false;
       message: string;
       jackpotNgn: number;
+      closestPrizeNgn?: number;
+      closestWinnerCount?: number;
+      previousResults?: Lucky6PreviousResult[];
       rules: string[];
     }
   | {
@@ -33,6 +49,8 @@ export type Lucky6Home =
       verified: true;
       jackpotNgn: number;
       jackpotLabel: string;
+      closestPrizeNgn?: number;
+      closestWinnerCount?: number;
       month: {
         id: string;
         yearMonth: string;
@@ -62,6 +80,7 @@ export type Lucky6Home =
         dayKey: string;
         createdAt: string;
       }>;
+      previousResults?: Lucky6PreviousResult[];
       earnMore: Lucky6EarnMore[];
       rules: string[];
       timezone: string;

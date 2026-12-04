@@ -1,18 +1,18 @@
 import * as WebBrowser from 'expo-web-browser';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { IosCompanionNotice } from '@/components/payments/ios-companion-notice';
+import { CompanionNotice } from '@/components/payments/ios-companion-notice';
 import { SubscriptionPlanCard } from '@/components/subscriptions/subscription-plan-card';
 import { SubscriptionTabs } from '@/components/subscriptions/subscription-tabs';
 import { Button } from '@/components/ui/button';
 import type { SubscriptionCategory, SubscriptionPlan } from '@/constants/subscriptions-data';
 import type { SubscriptionPlanApi } from '@/lib/api/types';
 import { alertError, alertSuccess } from '@/lib/errors';
-import { assertPurchasesAllowed, isIosPurchaseBlocked } from '@/lib/payments-gate';
+import { assertPurchasesAllowed, isAppPurchaseBlocked } from '@/lib/payments-gate';
 import { isHostedCheckout, openHostedCheckout, waitForWhopPayment } from '@/lib/whop-checkout';
 import {
   checkoutSubscription,
@@ -36,7 +36,7 @@ function mapPlan(plan: SubscriptionPlanApi): SubscriptionPlan {
 
 export default function SubscriptionsScreen() {
   const insets = useSafeAreaInsets();
-  const blocked = isIosPurchaseBlocked();
+  const blocked = isAppPurchaseBlocked();
   const params = useLocalSearchParams<{ tab?: string }>();
 
   const initialTab: SubscriptionCategory =
@@ -125,7 +125,7 @@ export default function SubscriptionsScreen() {
           accessibilityLabel="Go back"
           onPress={() => router.back()}
           className="mb-3 h-11 w-11 items-center justify-center rounded-full bg-[#F3F4F6]">
-          <SymbolView name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
+          <AppSymbol name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
         </Pressable>
 
         <Text className="mb-5 font-geist-bold text-[28px] leading-[34px] text-stone-title">
@@ -141,7 +141,7 @@ export default function SubscriptionsScreen() {
         </View>
       ) : blocked ? (
         <View className="flex-1 gap-6 px-5 pt-2">
-          <IosCompanionNotice />
+          <CompanionNotice />
           <Button label="Go back" onPress={() => router.back()} />
         </View>
       ) : (

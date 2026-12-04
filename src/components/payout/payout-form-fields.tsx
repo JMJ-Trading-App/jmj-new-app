@@ -1,5 +1,5 @@
 import { Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 
 import { cn } from '@/lib/cn';
 
@@ -33,7 +33,7 @@ export function PayoutSelectField({
           )}>
           {value ?? placeholder}
         </Text>
-        <SymbolView
+        <AppSymbol
           name={{ ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }}
           size={18}
           tintColor="#9CA3AF"

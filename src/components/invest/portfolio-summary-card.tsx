@@ -2,10 +2,10 @@ import { Pressable, Text, View } from 'react-native';
 
 import { TrendIcon } from '@/components/home/home-icons';
 import { ArrowRightIcon } from '@/components/invest/invest-icons';
-import { IosCompanionNotice } from '@/components/payments/ios-companion-notice';
+import { CompanionNotice } from '@/components/payments/ios-companion-notice';
 import type { PortfolioSummary } from '@/constants/invest-data';
 import { cn } from '@/lib/cn';
-import { isIosPurchaseBlocked } from '@/lib/payments-gate';
+import { isAppPurchaseBlocked } from '@/lib/payments-gate';
 
 type PortfolioSummaryCardProps = {
   portfolio: PortfolioSummary;
@@ -13,7 +13,7 @@ type PortfolioSummaryCardProps = {
 };
 
 export function PortfolioSummaryCard({ portfolio, onStartInvesting }: PortfolioSummaryCardProps) {
-  const blocked = isIosPurchaseBlocked();
+  const blocked = isAppPurchaseBlocked();
 
   return (
     <View
@@ -79,7 +79,7 @@ export function PortfolioSummaryCard({ portfolio, onStartInvesting }: PortfolioS
 
       {blocked ? (
         <View className="mt-5">
-          <IosCompanionNotice />
+          <CompanionNotice />
         </View>
       ) : (
         <Pressable

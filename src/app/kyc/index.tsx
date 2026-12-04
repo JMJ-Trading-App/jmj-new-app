@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -63,7 +63,7 @@ function StatusScreen({
           accessibilityLabel="Go back"
           onPress={goBack}
           className="h-11 w-11 items-center justify-center">
-          <SymbolView name="chevron.left" size={22} tintColor="#1C1917" weight="medium" />
+          <AppSymbol name="chevron.left" size={22} tintColor="#1C1917" weight="medium" />
         </Pressable>
       </View>
 
@@ -173,7 +173,7 @@ export default function KycVerificationScreen() {
           onPress={goBack}
           className="h-11 w-11 items-center justify-center rounded-full bg-white"
           style={({ pressed }) => [pressed && { opacity: 0.9 }]}>
-          <SymbolView name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
+          <AppSymbol name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
         </Pressable>
       </View>
 

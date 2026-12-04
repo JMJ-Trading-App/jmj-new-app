@@ -1,6 +1,6 @@
-import { SymbolView } from 'expo-symbols';
 import { Pressable } from 'react-native';
 
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { cn } from '@/lib/cn';
 
 type IconButtonProps = {
@@ -20,14 +20,9 @@ export function IconButton({ onPress, accessibilityLabel, icon, className }: Ico
       className={cn('w-10 h-10 items-center justify-center', className)}
       style={({ pressed }) => [pressed && { opacity: 0.6 }]}>
       {icon === 'back' ? (
-        <SymbolView name="chevron.left" size={22} tintColor="#000000" weight="medium" />
+        <AppSymbol name="chevron.left" size={22} tintColor="#000000" />
       ) : (
-        <SymbolView
-          name="questionmark.circle"
-          size={24}
-          tintColor="#000000"
-          weight="regular"
-        />
+        <AppSymbol name="questionmark.circle" size={24} tintColor="#000000" />
       )}
     </Pressable>
   );

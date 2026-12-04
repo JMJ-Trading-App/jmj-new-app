@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { useEffect, useMemo, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -104,7 +104,7 @@ export default function EditProfileScreen() {
             accessibilityLabel="Go back"
             onPress={() => router.back()}
             className="h-11 w-11 items-center justify-center rounded-full bg-[#F3F4F6]">
-            <SymbolView name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
+            <AppSymbol name="chevron.left" size={20} tintColor="#1C1917" weight="medium" />
           </Pressable>
 
           <Text className="flex-1 text-center font-geist-bold text-[18px] text-stone-title">
@@ -137,7 +137,7 @@ export default function EditProfileScreen() {
                 onPress={() => {}}
                 className="absolute -bottom-1 -right-1 h-8 w-8 items-center justify-center rounded-full bg-[#F5E8B0]"
                 style={({ pressed }) => [pressed && { opacity: 0.88 }]}>
-                <SymbolView name="camera.fill" size={14} tintColor="#1C1917" />
+                <AppSymbol name="camera.fill" size={14} tintColor="#1C1917" />
               </Pressable>
             </View>
 

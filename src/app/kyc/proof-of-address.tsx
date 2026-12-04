@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
@@ -114,7 +114,7 @@ export default function KycProofOfAddressScreen() {
                 )}>
                 {selected?.label ?? 'Select'}
               </Text>
-              <SymbolView name="chevron.down" size={16} tintColor="#9CA3AF" weight="medium" />
+              <AppSymbol name="chevron.down" size={16} tintColor="#9CA3AF" weight="medium" />
             </Pressable>
           </View>
 

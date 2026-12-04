@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 import { PropsWithChildren, useState } from 'react';
 import { Pressable } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -15,7 +15,7 @@ export function Collapsible({ children, title }: PropsWithChildren & { title: st
         style={({ pressed }) => [pressed && { opacity: 0.7 }]}
         onPress={() => setIsOpen((value) => !value)}>
         <ThemedView type="backgroundElement" className="w-6 h-6 rounded-xl justify-center items-center">
-          <SymbolView
+          <AppSymbol
             name="chevron.right"
             size={14}
             weight="bold"

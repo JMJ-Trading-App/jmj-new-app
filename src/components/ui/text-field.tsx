@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { AppSymbol } from '@/components/ui/app-symbol';
 
 import { ThemedText } from '@/components/themed-text';
 import type { FieldBorderState } from '@/constants/theme';
@@ -106,7 +106,7 @@ export function TextField({
               hitSlop={8}
               onPress={() => setHidden((current) => !current)}
               className="w-7 h-7 items-center justify-center ml-1">
-              <SymbolView
+              <AppSymbol
                 name={hidden ? 'eye' : 'eye.slash'}
                 size={20}
                 tintColor="#6B7280"
