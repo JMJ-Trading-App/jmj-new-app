@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { AppSymbol } from '@/components/ui/app-symbol';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -14,9 +14,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import { alertError, alertSuccess } from '@/lib/errors';
+import { fetchPayoutAccounts } from '@/lib/payout';
 import {
   createFriendInvite,
   fetchMyReferral,
+  requestReferralWithdrawal,
   type ReferralSummary,
 } from '@/lib/referrals';
 
@@ -33,6 +35,25 @@ function statusLabel(status: string) {
   }
 }
 
+function formatUsd(amount: number) {
+  return `$${amount.toFixed(amount % 1 === 0 ? 0 : 2)}`;
+}
+
+function withdrawalStatusLabel(status: string) {
+  switch (status) {
+    case 'REQUESTED':
+      return 'Requested';
+    case 'APPROVED':
+      return 'Approved';
+    case 'PAID':
+      return 'Paid';
+    case 'REJECTED':
+      return 'Rejected';
+    default:
+      return status;
+  }
+}
+
 export default function ReferralsScreen() {
   const insets = useSafeAreaInsets();
   const [data, setData] = useState<ReferralSummary | null>(null);
@@ -40,11 +61,44 @@ export default function ReferralsScreen() {
   const [friendName, setFriendName] = useState('');
   const [friendEmail, setFriendEmail] = useState('');
   const [saving, setSaving] = useState(false);
+  const [withdrawing, setWithdrawing] = useState(false);
+  const [payoutAccountId, setPayoutAccountId] = useState<string | null>(null);
+  const [payoutLabels, setPayoutLabels] = useState<
+    Array<{ id: string; label: string }>
+  >([]);
+
+  const cash = data?.cash;
+  const defaultAmount = useMemo(() => {
+    if (!cash) return 21;
+    return Math.max(cash.minWithdrawalUsd, cash.availableUsd);
+  }, [cash]);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      setData(await fetchMyReferral());
+      const [referral, payout] = await Promise.all([
+        fetchMyReferral(),
+        fetchPayoutAccounts().catch(() => null),
+      ]);
+      setData(referral);
+      const accounts: Array<{ id: string; label: string }> = [];
+      if (payout?.bank) {
+        accounts.push({
+          id: payout.bank.id,
+          label: `${payout.bank.bankName ?? 'Bank'} ${payout.bank.accountMasked ?? ''}`.trim(),
+        });
+      }
+      if (payout?.crypto) {
+        accounts.push({
+          id: payout.crypto.id,
+          label: `${payout.crypto.assetLabel ?? 'Crypto'} · ${payout.crypto.addressMasked ?? ''}`.trim(),
+        });
+      }
+      setPayoutLabels(accounts);
+      setPayoutAccountId((prev) => {
+        if (prev && accounts.some((a) => a.id === prev)) return prev;
+        return accounts[0]?.id ?? null;
+      });
     } catch (error) {
       alertError(error, 'Could not load referrals');
     } finally {
@@ -87,6 +141,31 @@ export default function ReferralsScreen() {
     }
   }
 
+  async function withdrawCash() {
+    if (!cash || withdrawing || !payoutAccountId) return;
+    const amount = cash.availableUsd;
+    if (amount < cash.minWithdrawalUsd) {
+      alertError(
+        new Error(`Minimum withdrawal is ${formatUsd(cash.minWithdrawalUsd)}.`),
+        'Cannot withdraw yet',
+      );
+      return;
+    }
+    setWithdrawing(true);
+    try {
+      const result = await requestReferralWithdrawal({
+        amountUsd: amount,
+        payoutAccountId,
+      });
+      setData((prev) => (prev ? { ...prev, cash: result.cash } : prev));
+      alertSuccess(result.message, 'Withdrawal requested');
+    } catch (error) {
+      alertError(error, 'Could not request withdrawal');
+    } finally {
+      setWithdrawing(false);
+    }
+  }
+
   return (
     <View className="flex-1 bg-[#F7F7F5]">
       <View className="px-5" style={{ paddingTop: insets.top + 8 }}>
@@ -122,8 +201,10 @@ export default function ReferralsScreen() {
               {data?.referralCode ?? '—'}
             </Text>
             <Text className="mt-2 font-geist text-[14px] leading-[20px] text-stone-body">
-              Share your code. Earn points when referred friends use Signals (2),
-              Classes (3), or Portfolio / Pool Funding (5).
+              Earn {formatUsd(cash?.cashPerVerifiedUsd ?? 7)} when a friend
+              completes KYC. Withdraw after you invest or join a pool (min{' '}
+              {formatUsd(cash?.minWithdrawalUsd ?? 21)}). Also earn points for
+              Signals (2), Classes (3), Portfolio / Pool (5).
             </Text>
             <View className="mt-4 flex-row flex-wrap gap-6">
               <View>
@@ -134,22 +215,112 @@ export default function ReferralsScreen() {
               </View>
               <View>
                 <Text className="font-geist-bold text-[22px] text-stone-title">
+                  {formatUsd(cash?.earnedUsd ?? 0)}
+                </Text>
+                <Text className="font-geist text-[12px] text-muted">Cash earned</Text>
+              </View>
+              <View>
+                <Text className="font-geist-bold text-[22px] text-stone-title">
                   {data?.referralPoints ?? 0}
                 </Text>
                 <Text className="font-geist text-[12px] text-muted">
                   Referral points
                 </Text>
               </View>
-              <View>
-                <Text className="font-geist-bold text-[22px] text-stone-title">
-                  {data?.monthReferralPoints ?? 0}
-                </Text>
-                <Text className="font-geist text-[12px] text-muted">This month</Text>
-              </View>
             </View>
             <View className="mt-4">
               <Button label="Share code" onPress={() => void shareCode()} />
             </View>
+          </View>
+
+          <View className="rounded-[20px] bg-white p-5">
+            <Text className="font-geist-semibold text-[16px] text-stone-title">
+              Referral cash
+            </Text>
+            <Text className="mt-1 font-geist text-[14px] leading-[20px] text-stone-body">
+              Available {formatUsd(cash?.availableUsd ?? 0)}
+              {cash?.unlocked ? ' · unlocked' : ' · locked'}
+              {cash?.reservedUsd ? ` · ${formatUsd(cash.reservedUsd)} pending` : ''}
+            </Text>
+            {cash?.unlockReason ? (
+              <Text className="mt-2 font-geist text-[13px] leading-[18px] text-[#8A6D10]">
+                {cash.unlockReason}
+              </Text>
+            ) : null}
+
+            {payoutLabels.length === 0 ? (
+              <View className="mt-4">
+                <Text className="mb-3 font-geist text-[13px] text-muted">
+                  Add a payout account before withdrawing.
+                </Text>
+                <Button
+                  label="Add payout account"
+                  variant="secondary"
+                  onPress={() => router.push('/payout-account/method' as Href)}
+                />
+              </View>
+            ) : (
+              <View className="mt-4 gap-2">
+                <Text className="font-geist text-[12px] uppercase tracking-[0.06em] text-muted">
+                  Payout to
+                </Text>
+                {payoutLabels.map((account) => {
+                  const selected = account.id === payoutAccountId;
+                  return (
+                    <Pressable
+                      key={account.id}
+                      onPress={() => setPayoutAccountId(account.id)}
+                      className={`rounded-[14px] border px-4 py-3 ${
+                        selected
+                          ? 'border-stone-title bg-[#F7F7F5]'
+                          : 'border-[#E7E5E4] bg-white'
+                      }`}>
+                      <Text className="font-geist-medium text-[14px] text-stone-title">
+                        {account.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+
+            <View className="mt-4">
+              <Button
+                label={
+                  cash?.canWithdraw
+                    ? `Withdraw ${formatUsd(defaultAmount)}`
+                    : `Withdraw (min ${formatUsd(cash?.minWithdrawalUsd ?? 21)})`
+                }
+                loading={withdrawing}
+                disabled={!cash?.canWithdraw || !payoutAccountId || withdrawing}
+                onPress={() => void withdrawCash()}
+              />
+            </View>
+
+            {(cash?.withdrawals.length ?? 0) > 0 ? (
+              <View className="mt-5 gap-2">
+                <Text className="font-geist-semibold text-[14px] text-stone-title">
+                  Withdrawal history
+                </Text>
+                {cash!.withdrawals.map((row) => (
+                  <View
+                    key={row.id}
+                    className="flex-row items-center justify-between rounded-[14px] bg-[#F7F7F5] px-3 py-3">
+                    <View className="flex-1 pr-3">
+                      <Text className="font-geist-semibold text-[14px] text-stone-title">
+                        {formatUsd(row.amountUsd)}
+                      </Text>
+                      <Text className="font-geist text-[12px] text-muted">
+                        {new Date(row.createdAt).toLocaleDateString()}
+                      </Text>
+                    </View>
+                    <Text className="font-geist-medium text-[12px] text-[#8A6D10]">
+                      {withdrawalStatusLabel(row.status)}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
           </View>
 
           <View className="rounded-[20px] bg-white p-5">
