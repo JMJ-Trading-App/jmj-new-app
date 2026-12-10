@@ -2,13 +2,18 @@ import { Pressable, Text, View } from 'react-native';
 
 import { HandTapIcon } from '@/components/home/home-icons';
 import { ChevronRightSmallIcon } from '@/components/invest/invest-flow-icons';
-import { formatUsd, getDepositProjection } from '@/constants/invest-flow-data';
+import {
+  formatUsd,
+  getDepositProjection,
+  type RiskLevelId,
+} from '@/constants/invest-flow-data';
 import { cn } from '@/lib/cn';
 
 type ProjectedReturnsCardProps = {
   deposit: number;
   expanded: boolean;
   onToggle: () => void;
+  riskLevel?: RiskLevelId;
 };
 
 function Row({
@@ -30,8 +35,13 @@ function Row({
   );
 }
 
-export function ProjectedReturnsCard({ deposit, expanded, onToggle }: ProjectedReturnsCardProps) {
-  const projection = getDepositProjection(deposit);
+export function ProjectedReturnsCard({
+  deposit,
+  expanded,
+  onToggle,
+  riskLevel = 'moderate',
+}: ProjectedReturnsCardProps) {
+  const projection = getDepositProjection(deposit, riskLevel);
 
   return (
     <Pressable

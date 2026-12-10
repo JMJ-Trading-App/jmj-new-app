@@ -5,6 +5,8 @@ export type RiskLevelOption = {
   label: string;
   description: string;
   showContact?: boolean;
+  yourShare: number;
+  jmjShare: number;
 };
 
 export const INVEST_FLOW_STEPS = 4;
@@ -13,28 +15,54 @@ export const RISK_LEVELS: RiskLevelOption[] = [
   {
     id: 'moderate',
     label: 'Moderate',
-    description: 'Suggested for $2,500 - $6,000 deposits',
+    description: 'Suggested for $1,000 - $2,500 deposits',
+    yourShare: 0.55,
+    jmjShare: 0.45,
   },
   {
     id: 'conservative',
     label: 'Conservative',
-    description: 'Suggested for $6,000 - $10,000 deposits',
+    description: 'Suggested for $2,500 - $5,000 deposits',
+    yourShare: 0.6,
+    jmjShare: 0.4,
   },
   {
     id: 'exclusive',
     label: 'Exclusive',
-    description: 'Beyond $10,000 · Personalized handling for larger investments',
+    description: 'From $5,000 · Contact us for a personalized arrangement',
     showContact: true,
+    yourShare: 0.63,
+    jmjShare: 0.37,
   },
 ];
 
-export const PROFIT_SPLIT = {
-  title: 'Profit Split (55/45)',
-  description: 'Your capital stays in your MT account. Profits are split: 55% yours, 45% JMJ.',
-  yourShare: '55%',
-  jmjFee: '45%',
-  note: 'Up to 50% refund if account reaches 30% drawdown.',
-} as const;
+export function getProfitSplit(riskLevel: RiskLevelId = 'moderate') {
+  const option =
+    RISK_LEVELS.find((level) => level.id === riskLevel) ?? RISK_LEVELS[0]!;
+  const yourPct = Math.round(option.yourShare * 100);
+  const jmjPct = Math.round(option.jmjShare * 100);
+  return {
+    title: `Profit Split (${yourPct}/${jmjPct})`,
+    description: `Your capital stays in your MT account. Profits are split: ${yourPct}% yours, ${jmjPct}% JMJ.`,
+    yourShare: `${yourPct}%`,
+    jmjFee: `${jmjPct}%`,
+    yourShareRate: option.yourShare,
+    note: 'Up to 50% refund if account reaches 30% drawdown.',
+  };
+}
+
+/** @deprecated Prefer getProfitSplit(riskLevel) */
+export const PROFIT_SPLIT = getProfitSplit('moderate');
+
+export const EXCLUSIVE_WHATSAPP_TEMPLATE = `Hello JMJ Team,
+
+My name is [Full Name], and I’m interested in investing with JMJ.
+
+My intended investment amount is $________.
+
+I’d like to discuss the onboarding process and the next steps.
+
+Thank you.`;
 
 export type PayoutAccountType = 'bank' | 'crypto';
 
@@ -65,14 +93,15 @@ export const PAYOUT_ACCOUNTS: PayoutAccount[] = [
   },
 ];
 
-/** Presets stay under Bachs ~$5k checkout cap after the 2.5% service charge. */
-export const DEPOSIT_PRESETS = [2000, 2500, 4000, 4500] as const;
-export const MIN_DEPOSIT = 2000;
-export const DEFAULT_DEPOSIT = 4000;
+/** Presets stay under the $5k self-serve ceiling after the 2.5% service charge. */
+export const DEPOSIT_PRESETS = [1000, 2000, 3000, 4500] as const;
+export const MIN_DEPOSIT = 1000;
+export const DEFAULT_DEPOSIT = 2500;
+export const MAX_ONLINE_DEPOSIT = 5000;
 /** Online card checkout max (deposit + fees). */
 export const BACHS_MAX_CHECKOUT_USD = 5000;
 export const PROFIT_TARGET_RATE = 1.5; // 150%
-export const USER_PROFIT_SHARE = 0.55; // 55%
+export const USER_PROFIT_SHARE = 0.55; // 55% default (moderate)
 export const SERVICE_CHARGE_RATE = 0.025; // 2.5%
 
 export function formatUsd(amount: number, fractionDigits = 2) {
@@ -90,10 +119,14 @@ export function formatUsdParts(amount: number) {
   return { whole, cents: `.${cents}` };
 }
 
-export function getDepositProjection(deposit: number) {
+export function getDepositProjection(
+  deposit: number,
+  riskLevel: RiskLevelId = 'moderate',
+) {
+  const split = getProfitSplit(riskLevel);
   const projectedProfit = deposit * PROFIT_TARGET_RATE;
   const equityAtMaturity = deposit + projectedProfit;
-  const yourShare = projectedProfit * USER_PROFIT_SHARE;
+  const yourShare = projectedProfit * split.yourShareRate;
   const takeHome = deposit + yourShare;
   const serviceCharge = deposit * SERVICE_CHARGE_RATE;
   const totalToPay = deposit + serviceCharge;

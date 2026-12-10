@@ -15,6 +15,7 @@ import {
   DEPOSIT_PRESETS,
   formatUsd,
   formatUsdParts,
+  MAX_ONLINE_DEPOSIT,
   MIN_DEPOSIT,
 } from '@/constants/invest-flow-data';
 import { cn } from '@/lib/cn';
@@ -32,13 +33,16 @@ function parseAmountInput(raw: string) {
 }
 
 export default function DepositReturnsScreen() {
-  const draftAmount = getInvestDraft().amountUsd;
+  const draft = getInvestDraft();
+  const draftAmount = draft.amountUsd;
+  const riskLevel = draft.riskLevel;
   const [deposit, setDeposit] = useState(draftAmount);
   const [editing, setEditing] = useState(false);
   const [draftText, setDraftText] = useState(String(draftAmount));
   const [expanded, setExpanded] = useState(false);
   const amountParts = useMemo(() => formatUsdParts(deposit), [deposit]);
   const belowMinimum = deposit < MIN_DEPOSIT;
+  const aboveOnlineMax = deposit > MAX_ONLINE_DEPOSIT;
 
   function commitEdit() {
     const next = Math.max(0, parseAmountInput(draftText));
@@ -52,7 +56,7 @@ export default function DepositReturnsScreen() {
     <InvestFlowShell
       title="Deposit & Returns"
       step={3}
-      nextDisabled={belowMinimum}
+      nextDisabled={belowMinimum || aboveOnlineMax}
       onNext={() => {
         setInvestAmount(deposit);
         router.push('/invest/payment' as Href);
@@ -109,11 +113,18 @@ export default function DepositReturnsScreen() {
             </Pressable>
           )}
           <Text className="font-geist text-[13px] text-muted">
-            Minimum investment: {formatUsd(MIN_DEPOSIT, 0)}
+            Minimum investment: {formatUsd(MIN_DEPOSIT, 0)} · Online max:{' '}
+            {formatUsd(MAX_ONLINE_DEPOSIT, 0)}
           </Text>
           {belowMinimum ? (
             <Text className="font-geist-medium text-[13px] text-error">
               Enter at least {formatUsd(MIN_DEPOSIT, 0)} to continue
+            </Text>
+          ) : null}
+          {aboveOnlineMax ? (
+            <Text className="font-geist-medium text-[13px] text-error">
+              Amounts above {formatUsd(MAX_ONLINE_DEPOSIT, 0)} need a JMJ arrangement.
+              Go back and choose Exclusive to contact us.
             </Text>
           ) : null}
         </View>
@@ -150,6 +161,7 @@ export default function DepositReturnsScreen() {
 
         <ProjectedReturnsCard
           deposit={deposit}
+          riskLevel={riskLevel}
           expanded={expanded}
           onToggle={() => setExpanded((current) => !current)}
         />

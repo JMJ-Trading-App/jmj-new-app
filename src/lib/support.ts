@@ -1,3 +1,5 @@
+import { Linking } from 'react-native';
+
 import { apiRequest } from '@/lib/api/client';
 import {
   HELP_CENTER_ITEMS,
@@ -86,4 +88,37 @@ export function helpCenterItemsFromSettings(
         return item;
     }
   });
+}
+
+/** Same dial behavior as Help Center → Call Us. */
+export function openSupportCall(settings: SupportSettings) {
+  const phone = settings.supportPhone?.trim();
+  if (!phone) return;
+  void Linking.openURL(`tel:${phone}`);
+}
+
+/** Same WhatsApp destination as Help Center, with optional prefilled text. */
+export function openSupportWhatsApp(
+  settings: SupportSettings,
+  message?: string,
+) {
+  const base = settings.whatsappUrl?.trim();
+  if (!base) return;
+
+  if (!message?.trim()) {
+    void Linking.openURL(base);
+    return;
+  }
+
+  try {
+    const url = new URL(
+      base.startsWith('http') ? base : `https://wa.me/${base.replace(/[^\d+]/g, '')}`,
+    );
+    url.searchParams.set('text', message);
+    void Linking.openURL(url.toString());
+  } catch {
+    void Linking.openURL(
+      `https://wa.me/?text=${encodeURIComponent(message)}`,
+    );
+  }
 }
