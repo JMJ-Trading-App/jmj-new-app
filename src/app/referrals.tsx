@@ -201,10 +201,10 @@ export default function ReferralsScreen() {
               {data?.referralCode ?? '—'}
             </Text>
             <Text className="mt-2 font-geist text-[14px] leading-[20px] text-stone-body">
-              Earn {formatUsd(cash?.cashPerVerifiedUsd ?? 7)} when a friend
-              completes KYC. Withdraw after you invest or join a pool (min{' '}
-              {formatUsd(cash?.minWithdrawalUsd ?? 21)}). Also earn points for
-              Signals (2), Classes (3), Portfolio / Pool (5).
+              Friends who join with your code get a{' '}
+              {formatUsd(cash?.cashPerVerifiedUsd ?? 7)} signup bonus. You earn
+              points when they use Signals (2), Classes (3), or Portfolio / Pool
+              (5).
             </Text>
             <View className="mt-4 flex-row flex-wrap gap-6">
               <View>
@@ -215,17 +215,17 @@ export default function ReferralsScreen() {
               </View>
               <View>
                 <Text className="font-geist-bold text-[22px] text-stone-title">
-                  {formatUsd(cash?.earnedUsd ?? 0)}
-                </Text>
-                <Text className="font-geist text-[12px] text-muted">Cash earned</Text>
-              </View>
-              <View>
-                <Text className="font-geist-bold text-[22px] text-stone-title">
                   {data?.referralPoints ?? 0}
                 </Text>
                 <Text className="font-geist text-[12px] text-muted">
                   Referral points
                 </Text>
+              </View>
+              <View>
+                <Text className="font-geist-bold text-[22px] text-stone-title">
+                  {data?.monthReferralPoints ?? 0}
+                </Text>
+                <Text className="font-geist text-[12px] text-muted">This month</Text>
               </View>
             </View>
             <View className="mt-4">
@@ -233,95 +233,99 @@ export default function ReferralsScreen() {
             </View>
           </View>
 
-          <View className="rounded-[20px] bg-white p-5">
-            <Text className="font-geist-semibold text-[16px] text-stone-title">
-              Referral cash
-            </Text>
-            <Text className="mt-1 font-geist text-[14px] leading-[20px] text-stone-body">
-              Available {formatUsd(cash?.availableUsd ?? 0)}
-              {cash?.unlocked ? ' · unlocked' : ' · locked'}
-              {cash?.reservedUsd ? ` · ${formatUsd(cash.reservedUsd)} pending` : ''}
-            </Text>
-            {cash?.unlockReason ? (
-              <Text className="mt-2 font-geist text-[13px] leading-[18px] text-[#8A6D10]">
-                {cash.unlockReason}
+          {cash?.showOnHome ? (
+            <View className="rounded-[20px] bg-white p-5">
+              <Text className="font-geist-semibold text-[16px] text-stone-title">
+                Your signup bonus
               </Text>
-            ) : null}
-
-            {payoutLabels.length === 0 ? (
-              <View className="mt-4">
-                <Text className="mb-3 font-geist text-[13px] text-muted">
-                  Add a payout account before withdrawing.
+              <Text className="mt-1 font-geist text-[14px] leading-[20px] text-stone-body">
+                Available {formatUsd(cash.availableUsd)}
+                {cash.unlocked ? ' · unlocked' : ' · locked'}
+                {cash.reservedUsd
+                  ? ` · ${formatUsd(cash.reservedUsd)} pending`
+                  : ''}
+              </Text>
+              {cash.unlockReason ? (
+                <Text className="mt-2 font-geist text-[13px] leading-[18px] text-[#8A6D10]">
+                  {cash.unlockReason}
                 </Text>
+              ) : null}
+
+              {payoutLabels.length === 0 ? (
+                <View className="mt-4">
+                  <Text className="mb-3 font-geist text-[13px] text-muted">
+                    Add a payout account before withdrawing.
+                  </Text>
+                  <Button
+                    label="Add payout account"
+                    variant="secondary"
+                    onPress={() => router.push('/payout-account/method' as Href)}
+                  />
+                </View>
+              ) : (
+                <View className="mt-4 gap-2">
+                  <Text className="font-geist text-[12px] uppercase tracking-[0.06em] text-muted">
+                    Payout to
+                  </Text>
+                  {payoutLabels.map((account) => {
+                    const selected = account.id === payoutAccountId;
+                    return (
+                      <Pressable
+                        key={account.id}
+                        onPress={() => setPayoutAccountId(account.id)}
+                        className={`rounded-[14px] border px-4 py-3 ${
+                          selected
+                            ? 'border-stone-title bg-[#F7F7F5]'
+                            : 'border-[#E7E5E4] bg-white'
+                        }`}>
+                        <Text className="font-geist-medium text-[14px] text-stone-title">
+                          {account.label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              )}
+
+              <View className="mt-4">
                 <Button
-                  label="Add payout account"
-                  variant="secondary"
-                  onPress={() => router.push('/payout-account/method' as Href)}
+                  label={
+                    cash.canWithdraw
+                      ? `Withdraw ${formatUsd(defaultAmount)}`
+                      : `Withdraw (min ${formatUsd(cash.minWithdrawalUsd)})`
+                  }
+                  loading={withdrawing}
+                  disabled={!cash.canWithdraw || !payoutAccountId || withdrawing}
+                  onPress={() => void withdrawCash()}
                 />
               </View>
-            ) : (
-              <View className="mt-4 gap-2">
-                <Text className="font-geist text-[12px] uppercase tracking-[0.06em] text-muted">
-                  Payout to
-                </Text>
-                {payoutLabels.map((account) => {
-                  const selected = account.id === payoutAccountId;
-                  return (
-                    <Pressable
-                      key={account.id}
-                      onPress={() => setPayoutAccountId(account.id)}
-                      className={`rounded-[14px] border px-4 py-3 ${
-                        selected
-                          ? 'border-stone-title bg-[#F7F7F5]'
-                          : 'border-[#E7E5E4] bg-white'
-                      }`}>
-                      <Text className="font-geist-medium text-[14px] text-stone-title">
-                        {account.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            )}
 
-            <View className="mt-4">
-              <Button
-                label={
-                  cash?.canWithdraw
-                    ? `Withdraw ${formatUsd(defaultAmount)}`
-                    : `Withdraw (min ${formatUsd(cash?.minWithdrawalUsd ?? 21)})`
-                }
-                loading={withdrawing}
-                disabled={!cash?.canWithdraw || !payoutAccountId || withdrawing}
-                onPress={() => void withdrawCash()}
-              />
-            </View>
-
-            {(cash?.withdrawals.length ?? 0) > 0 ? (
-              <View className="mt-5 gap-2">
-                <Text className="font-geist-semibold text-[14px] text-stone-title">
-                  Withdrawal history
-                </Text>
-                {cash!.withdrawals.map((row) => (
-                  <View
-                    key={row.id}
-                    className="flex-row items-center justify-between rounded-[14px] bg-[#F7F7F5] px-3 py-3">
-                    <View className="flex-1 pr-3">
-                      <Text className="font-geist-semibold text-[14px] text-stone-title">
-                        {formatUsd(row.amountUsd)}
-                      </Text>
-                      <Text className="font-geist text-[12px] text-muted">
-                        {new Date(row.createdAt).toLocaleDateString()}
+              {cash.withdrawals.length > 0 ? (
+                <View className="mt-5 gap-2">
+                  <Text className="font-geist-semibold text-[14px] text-stone-title">
+                    Withdrawal history
+                  </Text>
+                  {cash.withdrawals.map((row) => (
+                    <View
+                      key={row.id}
+                      className="flex-row items-center justify-between rounded-[14px] bg-[#F7F7F5] px-3 py-3">
+                      <View className="flex-1 pr-3">
+                        <Text className="font-geist-semibold text-[14px] text-stone-title">
+                          {formatUsd(row.amountUsd)}
+                        </Text>
+                        <Text className="font-geist text-[12px] text-muted">
+                          {new Date(row.createdAt).toLocaleDateString()}
+                        </Text>
+                      </View>
+                      <Text className="font-geist-medium text-[12px] text-[#8A6D10]">
+                        {withdrawalStatusLabel(row.status)}
                       </Text>
                     </View>
-                    <Text className="font-geist-medium text-[12px] text-[#8A6D10]">
-                      {withdrawalStatusLabel(row.status)}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            ) : null}
-          </View>
+                  ))}
+                </View>
+              ) : null}
+            </View>
+          ) : null}
 
           <View className="rounded-[20px] bg-white p-5">
             <Text className="font-geist-semibold text-[16px] text-stone-title">

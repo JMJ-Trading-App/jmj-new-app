@@ -14,6 +14,16 @@ export type FriendInviteItem = {
 export type ReferralCashSummary = {
   cashPerVerifiedUsd: number;
   minWithdrawalUsd: number;
+  signedUpWithCode?: boolean;
+  showOnHome?: boolean;
+  homeStatus?:
+    | 'none'
+    | 'pending_kyc'
+    | 'locked'
+    | 'ready'
+    | 'pending_payout'
+    | 'paid'
+    | string;
   verifiedReferrals: number;
   earnedUsd: number;
   reservedUsd: number;

@@ -8,6 +8,7 @@ import { ExploreSection } from '@/components/home/explore-section';
 import { HomeHeader } from '@/components/home/home-header';
 import { Lucky6Fab } from '@/components/home/lucky6-fab';
 import { RecentActivities } from '@/components/home/recent-activities';
+import { ReferralBonusCard } from '@/components/home/referral-bonus-card';
 import { SetupBanner } from '@/components/home/setup-banner';
 import { HOME_ACCOUNTS } from '@/constants/home-data';
 import type { ActivityItem } from '@/lib/activity';
@@ -21,6 +22,10 @@ import {
   type AccountBalanceCard,
 } from '@/lib/activity';
 import { fetchUnreadNotificationCount } from '@/lib/notifications';
+import {
+  fetchReferralCash,
+  type ReferralCashSummary,
+} from '@/lib/referrals';
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -30,6 +35,9 @@ export default function HomeScreen() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [accounts, setAccounts] = useState<AccountBalanceCard[]>(HOME_ACCOUNTS);
+  const [referralCash, setReferralCash] = useState<ReferralCashSummary | null>(
+    null,
+  );
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async (opts?: { syncMt?: boolean }) => {
@@ -37,13 +45,15 @@ export default function HomeScreen() {
     if (opts?.syncMt) {
       await syncMetaTraderAccount().catch(() => null);
     }
-    const [unread, activity, balances] = await Promise.all([
+    const [unread, activity, balances, cash] = await Promise.all([
       fetchUnreadNotificationCount().catch(() => ({ unreadCount: 0 })),
       fetchRecentActivity(8).catch(() => ({ activities: [] as ActivityItem[] })),
       fetchAccountBalances().catch(() => ({ accounts: HOME_ACCOUNTS })),
+      fetchReferralCash().catch(() => null),
     ]);
     setUnreadCount(unread.unreadCount);
     setActivities(activity.activities);
+    setReferralCash(cash);
     if (balances.accounts?.length) {
       setAccounts(balances.accounts);
     }
@@ -99,6 +109,7 @@ export default function HomeScreen() {
         <AccountBalanceCarousel accounts={accounts} />
 
         <View className="gap-5 px-5">
+          {referralCash ? <ReferralBonusCard cash={referralCash} /> : null}
           <SetupBanner
             kycStatus={user?.kycStatus}
             onActionPress={(slideId) => {
