@@ -33,7 +33,7 @@ export const PROFIT_SPLIT = {
   description: 'Your capital stays in your MT account. Profits are split: 55% yours, 45% JMJ.',
   yourShare: '55%',
   jmjFee: '45%',
-  note: 'Up to 40% refund if account reaches 30% drawdown.',
+  note: 'Up to 50% refund if account reaches 30% drawdown.',
 } as const;
 
 export type PayoutAccountType = 'bank' | 'crypto';

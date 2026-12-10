@@ -51,13 +51,21 @@ export default function MoreScreen() {
       return;
     }
 
-    if (item.id === 'terms' && settings.termsUrl) {
-      void Linking.openURL(settings.termsUrl);
+    if (item.id === 'terms') {
+      if (settings.termsUrl) {
+        void Linking.openURL(settings.termsUrl);
+      } else {
+        Alert.alert('Terms of Service', 'Terms are temporarily unavailable. Please try again later.');
+      }
       return;
     }
 
-    if (item.id === 'privacy' && settings.privacyUrl) {
-      void Linking.openURL(settings.privacyUrl);
+    if (item.id === 'privacy') {
+      if (settings.privacyUrl) {
+        void Linking.openURL(settings.privacyUrl);
+      } else {
+        Alert.alert('Privacy Policy', 'Privacy policy is temporarily unavailable. Please try again later.');
+      }
       return;
     }
 

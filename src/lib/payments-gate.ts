@@ -18,7 +18,7 @@ export function isIosPurchaseBlocked() {
 export const COMPANION_TITLE = 'Enjoy JMJ with your account';
 
 export const COMPANION_BODY =
-  'Everything linked to your JMJ account is ready here. To explore plans or add funds, visit JMJ from any browser.';
+  'Signed-in features linked to your JMJ account are available here. In-app purchases and funding are not offered in this app.';
 
 /** @deprecated Prefer COMPANION_TITLE */
 export const IOS_COMPANION_TITLE = COMPANION_TITLE;

@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { LinkIcon } from '@/components/home/home-icons';
 import { cn } from '@/lib/cn';
+import { isAppPurchaseBlocked } from '@/lib/payments-gate';
 
 type SetupSlide = {
   id: 'kyc' | 'funding' | 'explore';
@@ -39,7 +40,13 @@ type SetupBannerProps = {
 
 export function SetupBanner({ kycStatus, onActionPress }: SetupBannerProps) {
   const kycDone = (kycStatus || '').toUpperCase() === 'VERIFIED';
-  const slides = ALL_SETUP_SLIDES.filter((slide) => !(slide.id === 'kyc' && kycDone));
+  const purchasesBlocked = isAppPurchaseBlocked();
+  const slides = ALL_SETUP_SLIDES.filter((slide) => {
+    if (slide.id === 'kyc' && kycDone) return false;
+    // Native store builds cannot fund/purchase in-app — hide the dead CTA.
+    if (slide.id === 'funding' && purchasesBlocked) return false;
+    return true;
+  });
   const [activeIndex, setActiveIndex] = useState(0);
 
   if (slides.length === 0) return null;

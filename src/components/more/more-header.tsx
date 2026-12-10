@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 
 import { RankBadgeIcon, type RankTier } from '@/components/home/home-icons';
 import { MORE_PLAN_BADGE } from '@/constants/more-data';
@@ -21,10 +21,20 @@ export function MoreHeader({ planLabel, planTier }: MoreHeaderProps = {}) {
     <View className="flex-row items-center justify-between">
       <Text className="font-geist-bold text-[28px] leading-[34px] text-stone-title">More</Text>
 
-      <View className="flex-row items-center gap-1.5 rounded-full bg-[#F5E8B0] px-2.5 py-1.5">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Current plan ${label}`}
+        onPress={() =>
+          Alert.alert(
+            'Your plan',
+            `${label} access is linked to your JMJ account. Plan changes are not available in this app.`,
+          )
+        }
+        className="flex-row items-center gap-1.5 rounded-full bg-[#F5E8B0] px-2.5 py-1.5"
+        style={({ pressed }) => [pressed && { opacity: 0.85 }]}>
         <RankBadgeIcon size={14} tier={tier} />
         <Text className="font-geist-semibold text-[12px] text-[#8A6D10]">{label}</Text>
-      </View>
+      </Pressable>
     </View>
   );
 }
