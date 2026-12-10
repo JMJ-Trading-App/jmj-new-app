@@ -16,6 +16,9 @@ export type ReferralCashSummary = {
   minWithdrawalUsd: number;
   signedUpWithCode?: boolean;
   showOnHome?: boolean;
+  /** Compact home banner — true only within 24h of award while balance remains. */
+  showHomeBanner?: boolean;
+  awardedAt?: string | null;
   homeStatus?:
     | 'none'
     | 'pending_kyc'

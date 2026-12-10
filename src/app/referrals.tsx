@@ -245,11 +245,13 @@ export default function ReferralsScreen() {
                   ? ` · ${formatUsd(cash.reservedUsd)} pending`
                   : ''}
               </Text>
-              {cash.unlockReason ? (
+              {!cash.unlocked || cash.unlockReason ? (
                 <Text className="mt-2 font-geist text-[13px] leading-[18px] text-[#8A6D10]">
-                  {cash.unlockReason}
+                  {!cash.unlocked
+                    ? 'Congratulations! Your $7 referral reward is yours. Withdraw it after joining a pool or portfolio management, or use it as a discount on any VIP subscription.'
+                    : cash.unlockReason}
                 </Text>
-              ) : null}
+              ) : null}}
 
               {payoutLabels.length === 0 ? (
                 <View className="mt-4">
