@@ -97,28 +97,58 @@ export function openSupportCall(settings: SupportSettings) {
   void Linking.openURL(`tel:${phone}`);
 }
 
+function digitsOnly(value: string) {
+  return value.replace(/\D/g, '');
+}
+
+/**
+ * Build a WhatsApp deep link that reliably prefills `text`.
+ * Use encodeURIComponent (%20) — URLSearchParams uses `+`, which WhatsApp often ignores.
+ * Admin only needs a chat URL/phone (e.g. https://wa.me/2348012345678); message is app-side.
+ */
+export function buildWhatsAppPrefillUrl(
+  settings: SupportSettings,
+  message?: string,
+) {
+  const base = settings.whatsappUrl?.trim() || '';
+  const phoneFromSettings = digitsOnly(settings.supportPhone || '');
+  let phone = '';
+
+  try {
+    if (base.startsWith('http')) {
+      const parsed = new URL(base);
+      if (parsed.hostname.includes('wa.me')) {
+        phone = digitsOnly(parsed.pathname);
+      } else if (parsed.searchParams.get('phone')) {
+        phone = digitsOnly(parsed.searchParams.get('phone') || '');
+      }
+    } else if (base) {
+      phone = digitsOnly(base);
+    }
+  } catch {
+    phone = digitsOnly(base);
+  }
+
+  if (!phone) phone = phoneFromSettings;
+
+  const text = message?.trim() || '';
+  if (!phone) {
+    return text
+      ? `https://wa.me/?text=${encodeURIComponent(text)}`
+      : base || 'https://wa.me/';
+  }
+
+  // api.whatsapp.com/send is the most reliable for prefilled text across web + apps.
+  const url = `https://api.whatsapp.com/send?phone=${phone}`;
+  return text ? `${url}&text=${encodeURIComponent(text)}` : url;
+}
+
 /** Same WhatsApp destination as Help Center, with optional prefilled text. */
 export function openSupportWhatsApp(
   settings: SupportSettings,
   message?: string,
 ) {
-  const base = settings.whatsappUrl?.trim();
-  if (!base) return;
-
-  if (!message?.trim()) {
-    void Linking.openURL(base);
-    return;
-  }
-
-  try {
-    const url = new URL(
-      base.startsWith('http') ? base : `https://wa.me/${base.replace(/[^\d+]/g, '')}`,
-    );
-    url.searchParams.set('text', message);
-    void Linking.openURL(url.toString());
-  } catch {
-    void Linking.openURL(
-      `https://wa.me/?text=${encodeURIComponent(message)}`,
-    );
-  }
+  const url = buildWhatsAppPrefillUrl(settings, message);
+  if (!url) return;
+  void Linking.openURL(url);
 }
