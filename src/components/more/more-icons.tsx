@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { Platform } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 type IconProps = {
@@ -163,10 +164,22 @@ export function TradingClassesIcon({ color = '#1C1917', size = 22 }: IconProps) 
 }
 
 export function LuckySixIcon({ color, size = 22 }: IconProps) {
+  // expo-image tintColor is unreliable on web — invert to white when needed.
+  const webWhite =
+    Platform.OS === 'web' &&
+    Boolean(color && /^#fff(fff)?$/i.test(color.trim()));
+
   return (
     <Image
       source={require('@/assets/images/icons/lucky6-logo.png')}
-      style={{ width: size, height: size, ...(color ? { tintColor: color } : null) }}
+      style={{
+        width: size,
+        height: size,
+        ...(color && !webWhite ? { tintColor: color } : null),
+        ...(webWhite
+          ? ({ filter: 'brightness(0) invert(1)' } as object)
+          : null),
+      }}
       contentFit="contain"
       accessibilityLabel="JMJ Lucky6"
     />

@@ -251,7 +251,7 @@ export default function ReferralsScreen() {
                     ? 'Congratulations! Your $7 referral reward is yours. Withdraw it after joining a pool or portfolio management, or use it as a discount on any VIP subscription.'
                     : cash.unlockReason}
                 </Text>
-              ) : null}}
+              ) : null}
 
               {payoutLabels.length === 0 ? (
                 <View className="mt-4">
